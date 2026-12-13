@@ -1,6 +1,12 @@
 import React from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { FirestoreErrorInfo, firebaseConfig } from "../firebase";
+import { firebaseConfig } from "../firebase";
+import {
+  isFirestorePermissionError,
+  isFirestoreQuotaError,
+  isTransientFirestoreUnavailableError,
+  parseFirestoreErrorInfo,
+} from "../utils/firestoreErrors";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -12,33 +18,38 @@ function parseErrorPresentation(error: Error): {
   message: string;
   quotaUpgradeUrl: string | null;
 } {
-  try {
-    const parsed = JSON.parse(error.message) as Partial<FirestoreErrorInfo>;
-    if (parsed && typeof parsed.error === "string") {
-      if (parsed.error.includes("Quota exceeded")) {
-        const isFreeDailyQuota = parsed.error.includes("Free daily");
-        return {
-          message:
-            "Cloud sync daily quota has been reached. Quota resets daily at midnight Pacific.",
-          quotaUpgradeUrl: isFreeDailyQuota
-            ? `https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/databases/${firebaseConfig.firestoreDatabaseId}/data?openUpgradeDialog=true`
-            : null,
-        };
-      }
-      if (parsed.error.toLowerCase().includes("permission")) {
-        return {
-          message:
-            "A cloud permission check prevented that request. Reload the app or sign in again to refresh your session.",
-          quotaUpgradeUrl: null,
-        };
-      }
-      return {
-        message: parsed.error,
-        quotaUpgradeUrl: null,
-      };
-    }
-  } catch {
-    // Non-JSON runtime error
+  const parsed = parseFirestoreErrorInfo(error);
+  if (isFirestoreQuotaError(error)) {
+    const isFreeDailyQuota = (parsed?.error ?? error.message).includes(
+      "Free daily",
+    );
+    return {
+      message:
+        "Cloud sync daily quota has been reached. Quota resets daily at midnight Pacific.",
+      quotaUpgradeUrl: isFreeDailyQuota
+        ? `https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/databases/${firebaseConfig.firestoreDatabaseId}/data?openUpgradeDialog=true`
+        : null,
+    };
+  }
+  if (isFirestorePermissionError(error)) {
+    return {
+      message:
+        "A cloud permission check prevented that request. Reload the app or sign in again to refresh your session.",
+      quotaUpgradeUrl: null,
+    };
+  }
+  if (isTransientFirestoreUnavailableError(error)) {
+    return {
+      message:
+        "Could not reach cloud sync right now. Check your internet connection and retry.",
+      quotaUpgradeUrl: null,
+    };
+  }
+  if (parsed && typeof parsed.error === "string") {
+    return {
+      message: parsed.error,
+      quotaUpgradeUrl: null,
+    };
   }
 
   return {

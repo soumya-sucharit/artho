@@ -8,6 +8,7 @@ import {
   DEMO_SALARY_POISHA,
   DEMO_TOTAL_EXPENSE_POISHA,
 } from "../../utils/onboardingState";
+import { SPRING_UI } from "../../utils/motion";
 import { formatPoisha, formatPoishaCompact } from "../../utils/money";
 import { CategoryIcon } from "../CategoryIcon";
 
@@ -47,41 +48,34 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
     >
       {/* Editorial Story Copy */}
       <div className="desktop:col-span-5 space-y-4 text-center desktop:text-left">
-        <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#0B5D46]">
-          03 · The Solution
-        </p>
-        <h1 className="font-display text-3xl tablet:text-5xl font-bold tracking-tight text-[#111815] leading-[1.08] [text-wrap:balance]">
+        <h1 className="font-display text-3xl tablet:text-5xl font-bold tracking-[-0.025em] text-[var(--text-primary)] leading-[1.08] [text-wrap:balance]">
           Know where your money goes.
         </h1>
-        <p className="text-sm tablet:text-base text-[#49534E] leading-relaxed max-w-md mx-auto desktop:mx-0">
+        <p className="text-sm tablet:text-base text-[var(--text-muted)] leading-relaxed max-w-md mx-auto desktop:mx-0">
           ARTHO turns every raw inflow and expense into a structured dashboard:
           available cash, monthly totals, category share, and a searchable
           ledger.
         </p>
-        <p className="text-xs text-[#6B756F]">
-          Actual ARTHO workspace structure <span aria-hidden="true">·</span>{" "}
-          Sample figures
-        </p>
       </div>
 
-      {/* Miniature Frosted Glass ARTHO Dashboard UI */}
+      {/* Miniature Titanium Emerald Vault Dashboard UI (exact match to live dashboard) */}
       <div className="desktop:col-span-7 space-y-3">
-        {/* Top Row: Smoked Glass Available Balance Hero + Frosted Income + Expense */}
+        {/* Top Row: Smoked Emerald Vault Available Balance Hero + Frosted Income + Expense */}
         <div className="grid grid-cols-2 tablet:grid-cols-[1.2fr_1fr_1fr] gap-2.5 tablet:gap-3">
           <motion.div
             layoutId="artho-preview-hero-card"
-            initial={reducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-2 tablet:col-span-1 rounded-2xl p-4 text-white backdrop-blur-xl border border-indigo-200/20 shadow-[0_20px_44px_-12px_rgba(21,24,43,0.42),inset_0_1px_0_rgba(255,255,255,0.16)] flex flex-col justify-between"
-            style={{
-              background:
-                "linear-gradient(145deg, rgba(21, 24, 43, 0.94) 0%, rgba(18, 42, 36, 0.9) 100%)",
-            }}
+            transition={SPRING_UI}
+            className="artho-hero relative overflow-hidden col-span-2 tablet:col-span-1 rounded-2xl p-4 text-white flex flex-col justify-between"
           >
-            <div className="flex items-start justify-between gap-2">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/15 to-transparent"
+            />
+            <div className="relative z-10 flex items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9DA4C2]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-200/80">
                   Available Balance
                 </p>
                 <p className="mt-1.5 font-mono-tabular text-xl tablet:text-2xl font-bold tracking-tight">
@@ -89,55 +83,77 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
                 </p>
               </div>
               <div className="w-7 h-7 rounded-lg bg-white/[0.1] border border-white/15 flex items-center justify-center shrink-0">
-                <Wallet className="w-3.5 h-3.5 text-[#C7D2FE]" />
+                <Wallet className="w-3.5 h-3.5 text-emerald-300" />
               </div>
             </div>
-            <p className="mt-3 pt-2 border-t border-white/15 text-[11px] font-mono-tabular text-[#B6BDD9]">
+            <p className="relative z-10 mt-3 pt-2 border-t border-white/15 text-[11px] font-mono-tabular text-emerald-100/80">
               In {formatPoishaCompact(DEMO_SALARY_POISHA)} · Out{" "}
               {formatPoishaCompact(DEMO_TOTAL_EXPENSE_POISHA)}
             </p>
           </motion.div>
 
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl p-3.5 bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/80 shadow-[0_16px_38px_-14px_rgba(17,24,21,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex flex-col justify-between"
+            transition={{ ...SPRING_UI, delay: 0.08 }}
+            className="artho-card relative overflow-hidden rounded-2xl p-3.5 flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-medium text-[#4D5751]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1">
+              <span className="text-[11px] font-medium text-[var(--text-muted)]">
                 Total Income
               </span>
-              <span className="w-6 h-6 rounded-md bg-emerald-500/12 border border-emerald-600/20 text-[#0B7D5F] flex items-center justify-center shrink-0">
+              <span
+                className="w-6 h-6 rounded-md border flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: "var(--income-soft)",
+                  borderColor: "var(--income-border)",
+                  color: "var(--income-fg)",
+                }}
+              >
                 <ArrowDownLeft className="w-3.5 h-3.5" />
               </span>
             </div>
-            <p className="mt-2 font-mono-tabular text-base tablet:text-lg font-bold text-[#111322]">
+            <p className="relative z-10 mt-2 font-mono-tabular text-base tablet:text-lg font-bold text-[var(--text-primary)]">
               {formatPoisha(DEMO_SALARY_POISHA)}
             </p>
-            <p className="mt-2 pt-1.5 border-t border-[#111815]/[0.06] text-[10px] text-[#0B7D5F] font-medium">
+            <p className="relative z-10 mt-2 pt-1.5 border-t border-[var(--divider-subtle)] text-[10px] text-[var(--income-fg)] font-medium">
               Salary & inflows
             </p>
           </motion.div>
 
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl p-3.5 bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/80 shadow-[0_16px_38px_-14px_rgba(17,24,21,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex flex-col justify-between"
+            transition={{ ...SPRING_UI, delay: 0.14 }}
+            className="artho-card relative overflow-hidden rounded-2xl p-3.5 flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-medium text-[#4D5751]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1">
+              <span className="text-[11px] font-medium text-[var(--text-muted)]">
                 Total Expenses
               </span>
-              <span className="w-6 h-6 rounded-md bg-rose-500/12 border border-rose-500/20 text-[#C93244] flex items-center justify-center shrink-0">
+              <span
+                className="w-6 h-6 rounded-md border flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: "var(--expense-soft)",
+                  borderColor: "var(--expense-border)",
+                  color: "var(--expense-fg)",
+                }}
+              >
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </span>
             </div>
-            <p className="mt-2 font-mono-tabular text-base tablet:text-lg font-bold text-[#111322]">
+            <p className="relative z-10 mt-2 font-mono-tabular text-base tablet:text-lg font-bold text-[var(--text-primary)]">
               {formatPoisha(DEMO_TOTAL_EXPENSE_POISHA)}
             </p>
-            <p className="mt-2 pt-1.5 border-t border-[#111815]/[0.06] text-[10px] text-[#5A6078]">
+            <p className="relative z-10 mt-2 pt-1.5 border-t border-[var(--divider-subtle)] text-[10px] text-[var(--text-muted)]">
               5 entries organized
             </p>
           </motion.div>
@@ -145,22 +161,28 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
 
         {/* Bottom Row: Animated Spending Overview Donut + Structured Transactions */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.28, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ ...SPRING_UI, delay: 0.2 }}
           className="grid grid-cols-1 tablet:grid-cols-12 gap-3"
         >
           {/* Frosted Glass Donut Breakdown */}
-          <div className="tablet:col-span-6 rounded-2xl bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/80 p-4 shadow-[0_18px_44px_-16px_rgba(17,24,21,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex flex-col justify-between gap-3">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-sm font-bold text-[#111322]">
+          <div className="artho-card relative overflow-hidden tablet:col-span-5 rounded-2xl p-3.5 tablet:p-4 flex flex-col justify-between gap-3">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+            />
+            <div className="relative z-10 flex items-baseline justify-between gap-1">
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)] whitespace-nowrap">
                 Spending Overview
               </h2>
-              <span className="text-[11px] text-[#5A6078]">December</span>
+              <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                Dec
+              </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="relative w-20 h-20 shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="relative w-[66px] h-[66px] shrink-0">
                 <svg
                   viewBox={`0 0 ${size} ${size}`}
                   className="w-full h-full -rotate-90"
@@ -171,7 +193,7 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
                     cy={size / 2}
                     r={radius}
                     fill="none"
-                    stroke="rgba(17, 24, 21, 0.08)"
+                    stroke="var(--donut-track)"
                     strokeWidth={stroke}
                   />
                   {topSlices.map((slice, idx) => {
@@ -200,19 +222,18 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
                         }
                         animate={{ strokeDashoffset: dashOffset, opacity: 1 }}
                         transition={{
-                          delay: 0.35 + idx * 0.12,
-                          duration: 0.65,
-                          ease: [0.22, 1, 0.36, 1],
+                          ...SPRING_UI,
+                          delay: 0.25 + idx * 0.08,
                         }}
                       />
                     );
                   })}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[8px] uppercase tracking-wider text-[#5A6078] font-semibold">
+                  <span className="text-[7.5px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
                     Spent
                   </span>
-                  <span className="text-[11px] font-mono-tabular font-bold text-[#111322]">
+                  <span className="text-[9.5px] font-mono-tabular font-bold text-[var(--text-primary)]">
                     {formatPoishaCompact(DEMO_TOTAL_EXPENSE_POISHA)}
                   </span>
                 </div>
@@ -222,16 +243,16 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
                 {topSlices.map((slice) => (
                   <div
                     key={slice.category}
-                    className="flex items-center justify-between gap-2 text-[11px]"
+                    className="flex items-center justify-between gap-1 text-[10.5px]"
                   >
-                    <span className="flex items-center gap-1.5 min-w-0 text-[#111322]">
+                    <span className="flex items-center gap-1 min-w-0 text-[var(--text-primary)]">
                       <span
                         className="w-2 h-2 rounded-xs shrink-0"
                         style={{ backgroundColor: slice.color }}
                       />
-                      <span className="whitespace-nowrap">{slice.category}</span>
+                      <span className="truncate">{slice.category}</span>
                     </span>
-                    <span className="font-mono-tabular font-semibold text-[#5A6078] shrink-0">
+                    <span className="font-mono-tabular font-semibold text-[var(--text-muted)] shrink-0">
                       {slice.percent}%
                     </span>
                   </div>
@@ -241,36 +262,40 @@ export const Scene03Solution: React.FC<Scene03SolutionProps> = ({
           </div>
 
           {/* Frosted Glass Structured Transactions Feed */}
-          <div className="tablet:col-span-6 rounded-2xl bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/80 p-4 shadow-[0_18px_44px_-16px_rgba(17,24,21,0.12),inset_0_1px_0_rgba(255,255,255,0.92)]">
-            <div className="flex items-baseline justify-between mb-2">
-              <h2 className="font-display text-sm font-bold text-[#111322]">
+          <div className="artho-card relative overflow-hidden tablet:col-span-7 rounded-2xl p-3.5 tablet:p-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+            />
+            <div className="relative z-10 flex items-baseline justify-between mb-2">
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                 Structured Ledger
               </h2>
-              <span className="text-[11px] font-medium text-[#0B7D5F]">
+              <span className="text-[11px] font-medium text-[var(--income-fg)]">
                 Categorized
               </span>
             </div>
-            <div className="divide-y divide-[#111815]/[0.06]">
+            <div className="relative z-10 divide-y divide-[var(--divider-subtle)]">
               {DEMO_EXPENSES.slice(0, 3).map((tx, idx) => (
                 <motion.div
                   key={tx.id}
-                  initial={reducedMotion ? false : { opacity: 0, x: 10 }}
+                  initial={reducedMotion ? false : { opacity: 0, x: 8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.34 + idx * 0.09, duration: 0.35 }}
+                  transition={{ ...SPRING_UI, delay: 0.24 + idx * 0.06 }}
                   className="py-2 flex items-center justify-between gap-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CategoryIcon category={tx.category} type={tx.type} />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#111322] truncate">
+                      <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
                         {tx.description}
                       </p>
-                      <p className="text-[11px] text-[#5A6078] truncate">
+                      <p className="text-[11px] text-[var(--text-muted)] truncate">
                         {tx.category} · {tx.dateLabel}
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono-tabular text-xs font-semibold text-[#C93244] whitespace-nowrap">
+                  <span className="font-mono-tabular text-xs font-semibold text-[var(--expense-fg)] whitespace-nowrap">
                     {formatPoisha(-tx.amountPoisha)}
                   </span>
                 </motion.div>

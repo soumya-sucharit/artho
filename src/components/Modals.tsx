@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { AlertTriangle, Check, LogOut, Plus, X } from "lucide-react";
 import { User } from "firebase/auth";
+import { SPRING_TAB } from "../utils/motion";
+import { ModalShell } from "./FluidSheet";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import {
   AccountRecord,
@@ -24,51 +27,7 @@ import {
 } from "../utils/money";
 import { generateId } from "../utils/storage";
 
-/* -------------------------------------------------------------------------- */
-/*  Shared Modal Backdrop Wrapper                                             */
-/* -------------------------------------------------------------------------- */
-interface ModalShellProps {
-  titleId: string;
-  onClose?: () => void;
-  maxWidthClass?: string;
-  children: React.ReactNode;
-}
-
-const ModalShell: React.FC<ModalShellProps> = ({
-  titleId,
-  onClose,
-  maxWidthClass = "max-w-md",
-  children,
-}) => {
-  useEffect(() => {
-    if (!onClose) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose]);
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
-      onMouseDown={(e) => {
-        if (onClose && e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`w-full ${maxWidthClass} rounded-xl bg-[var(--surface-card)] border border-[var(--border-subtle)] overflow-hidden shadow-2xl my-auto`}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
+export { ModalShell };
 
 /*  Note: Full-page onboarding lives in ./FullPageOnboarding.tsx */
 
@@ -242,18 +201,18 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close transaction dialog"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+          className="artho-press w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="p-5 space-y-4">
-        {/* Type Segmented Switch */}
+        {/* Spring-Animated Type Segmented Switch */}
         <div
           role="group"
           aria-label="Transaction type"
-          className="grid grid-cols-2 gap-1.5 p-1 rounded-lg border"
+          className="grid grid-cols-2 gap-1 p-1 rounded-xl border"
           style={{
             backgroundColor: "var(--surface-subtle)",
             borderColor: "var(--border-subtle)",
@@ -262,24 +221,46 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <button
             type="button"
             onClick={() => handleTypeSwitch("EXPENSE")}
-            className={`py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-              type === "EXPENSE"
-                ? "bg-[#C93244] text-white"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="artho-press relative py-2 rounded-lg text-xs font-semibold cursor-pointer"
           >
-            Expense
+            {type === "EXPENSE" && (
+              <motion.span
+                layoutId="tx-modal-type-pill"
+                transition={SPRING_TAB}
+                className="absolute inset-0 rounded-lg bg-[#C93244] shadow-xs"
+              />
+            )}
+            <span
+              className={`relative z-10 transition-colors ${
+                type === "EXPENSE"
+                  ? "text-white"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              Expense
+            </span>
           </button>
           <button
             type="button"
             onClick={() => handleTypeSwitch("INCOME")}
-            className={`py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-              type === "INCOME"
-                ? "bg-[#0B7D5F] text-white"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="artho-press relative py-2 rounded-lg text-xs font-semibold cursor-pointer"
           >
-            Income
+            {type === "INCOME" && (
+              <motion.span
+                layoutId="tx-modal-type-pill"
+                transition={SPRING_TAB}
+                className="absolute inset-0 rounded-lg bg-[#0B7D5F] shadow-xs"
+              />
+            )}
+            <span
+              className={`relative z-10 transition-colors ${
+                type === "INCOME"
+                  ? "text-white"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              Income
+            </span>
           </button>
         </div>
 
@@ -296,11 +277,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               id="tx-account"
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-              style={{
-                backgroundColor: "var(--input-bg)",
-                borderColor: "var(--input-border)",
-              }}
+              className="artho-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             >
               {selectableAccounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
@@ -322,7 +299,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               Amount ({selectedCurrency})
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-mono-tabular font-semibold text-[var(--text-muted)]">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-mono-tabular font-semibold text-[var(--text-muted)]">
                 {currencySymbol}
               </span>
               <input
@@ -335,11 +312,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   setErrors((p) => ({ ...p, amount: undefined }));
                 }}
                 placeholder="0.00"
-                className="w-full pl-8 pr-4 py-2.5 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={{
-                  backgroundColor: "var(--input-bg)",
-                  borderColor: "var(--input-border)",
-                }}
+                className="artho-input w-full pl-8 pr-4 py-2.5 rounded-xl text-sm font-mono-tabular placeholder:text-[var(--text-muted)]"
               />
             </div>
             {errors.amount && (
@@ -364,11 +337,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 setDateIso(e.target.value);
                 setErrors((p) => ({ ...p, dateIso: undefined }));
               }}
-              className="w-full px-3.5 py-2.5 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-              style={{
-                backgroundColor: "var(--input-bg)",
-                borderColor: "var(--input-border)",
-              }}
+              className="artho-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
             {errors.dateIso && (
               <p role="alert" className="type-meta text-[var(--expense-fg)] mt-1">
@@ -400,11 +369,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 ? "e.g. Monthly Salary"
                 : "e.g. Lunch at Dhanmondi"
             }
-            className="w-full px-3.5 py-2.5 rounded-lg text-sm border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            style={{
-              backgroundColor: "var(--input-bg)",
-              borderColor: "var(--input-border)",
-            }}
+            className="artho-input w-full px-3.5 py-2.5 rounded-xl text-sm placeholder:text-[var(--text-muted)]"
           />
           {errors.description && (
             <p role="alert" className="type-meta text-[var(--expense-fg)] mt-1">
@@ -422,7 +387,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             <button
               type="button"
               onClick={() => setShowCustomInput((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
+              className="artho-press inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Custom category</span>
@@ -438,16 +403,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 maxLength={42}
                 placeholder="Enter category name"
                 aria-label="New custom category name"
-                className="flex-1 px-3 py-2 rounded-lg text-xs border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={{
-                  backgroundColor: "var(--input-bg)",
-                  borderColor: "var(--input-border)",
-                }}
+                className="artho-input flex-1 px-3 py-2 rounded-xl text-xs placeholder:text-[var(--text-muted)]"
               />
               <button
                 type="button"
                 onClick={handleApplyCustomCategory}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white cursor-pointer"
+                className="artho-btn-primary artho-press px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Use
               </button>
@@ -465,10 +426,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     setCategory(cat);
                     setErrors((p) => ({ ...p, category: undefined }));
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`artho-press px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${
                     selected
-                      ? "bg-[var(--accent)] border-[var(--accent)] text-white"
-                      : "border-[var(--input-border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+                      ? "artho-btn-primary"
+                      : "border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   {cat}
@@ -488,13 +449,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+            className="artho-press min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+            className="artho-btn-primary artho-press min-h-[42px] px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
             {mode === "edit" ? "Save Changes" : "Save Entry"}
           </button>
@@ -526,7 +487,7 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
     >
       <div className="p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center bg-[var(--expense-soft)] text-[var(--expense-fg)]">
+          <div className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-[var(--expense-soft)] text-[var(--expense-fg)]">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
@@ -543,7 +504,10 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
               </span>{" "}
               (
               <span className="font-mono-tabular font-medium text-[var(--text-primary)]">
-                {formatMultiCurrencyMinor(transaction.amountPoisha, transaction.currency)}
+                {formatMultiCurrencyMinor(
+                  transaction.amountPoisha,
+                  transaction.currency,
+                )}
               </span>
               ) from your local ledger.
             </p>
@@ -554,14 +518,14 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+            className="artho-press min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#C93244] hover:bg-[#B42839] cursor-pointer"
+            className="artho-press min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#C93244] hover:bg-[#B42839] cursor-pointer shadow-sm"
           >
             Delete
           </button>
@@ -599,7 +563,7 @@ export const BdtInfoModal: React.FC<{ onClose: () => void }> = ({
           type="button"
           onClick={onClose}
           aria-label="Close currency info"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+          className="artho-press w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -612,7 +576,7 @@ export const BdtInfoModal: React.FC<{ onClose: () => void }> = ({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white cursor-pointer"
+          className="artho-btn-primary artho-press min-h-[42px] px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
         >
           Got it
         </button>
@@ -654,7 +618,7 @@ export const LedgerStatusModal: React.FC<LedgerStatusModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close ledger status"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+          className="artho-press w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -711,7 +675,7 @@ export const LedgerStatusModal: React.FC<LedgerStatusModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white cursor-pointer"
+          className="artho-btn-primary artho-press min-h-[42px] px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
         >
           Done
         </button>
@@ -776,7 +740,7 @@ export const ProfileNameModal: React.FC<ProfileNameModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close profile dialog"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+            className="artho-press w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -799,11 +763,7 @@ export const ProfileNameModal: React.FC<ProfileNameModalProps> = ({
             }}
             maxLength={45}
             placeholder="e.g. Aria"
-            className="w-full px-3.5 py-2.5 rounded-lg text-sm border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            style={{
-              backgroundColor: "var(--input-bg)",
-              borderColor: "var(--input-border)",
-            }}
+            className="artho-input w-full px-3.5 py-2.5 rounded-xl text-sm placeholder:text-[var(--text-muted)]"
           />
           {error && (
             <p role="alert" className="type-meta text-[var(--expense-fg)] mt-1">
@@ -840,7 +800,7 @@ export const ProfileNameModal: React.FC<ProfileNameModalProps> = ({
                   <button
                     type="button"
                     onClick={onSignOut}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--input-border)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="artho-glass-chip artho-press px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Sign Out</span>
@@ -869,13 +829,13 @@ export const ProfileNameModal: React.FC<ProfileNameModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+            className="artho-press min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white inline-flex items-center gap-1.5 cursor-pointer"
+            className="artho-btn-primary artho-press min-h-[42px] px-5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Save</span>
@@ -905,7 +865,7 @@ export const CorruptRecoveryDialog: React.FC<CorruptRecoveryDialogProps> = ({
   >
     <div className="p-5 space-y-4">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center bg-[#F3B74B]/20 text-[#B8720C] dark:text-[#F5B942]">
+        <div className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-[#F3B74B]/20 text-[#B8720C] dark:text-[#F5B942]">
           <AlertTriangle className="w-5 h-5" />
         </div>
         <div>
@@ -929,7 +889,7 @@ export const CorruptRecoveryDialog: React.FC<CorruptRecoveryDialogProps> = ({
         <button
           type="button"
           onClick={onDismiss}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white cursor-pointer"
+          className="artho-btn-primary artho-press min-h-[42px] px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
         >
           Continue
         </button>

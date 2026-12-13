@@ -27,7 +27,11 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
   testId,
 }) => {
   const motionVal = useMotionValue(valuePoisha);
-  const springVal = useSpring(motionVal, { stiffness: 320, damping: 30 });
+  const springVal = useSpring(motionVal, {
+    stiffness: 320,
+    damping: 38,
+    mass: 0.9,
+  });
   const displayVal = useTransform(springVal, (latest) => {
     const step = stepPoisha > 1 ? stepPoisha : 1;
     const rounded = Math.round(latest / step) * step;

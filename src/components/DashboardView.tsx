@@ -131,7 +131,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="grid grid-cols-1 desktop:grid-cols-[1.45fr_1fr] gap-4 items-start">
         <section
           aria-label="Recent Transactions"
-          className="artho-card rounded-xl p-5"
+          className="artho-card relative overflow-hidden rounded-2xl p-5"
         >
           <div className="flex items-center justify-between gap-2 mb-3">
             <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -141,7 +141,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate("transactions")}
-              className="type-label inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline cursor-pointer whitespace-nowrap"
+              className="artho-press type-label inline-flex items-center gap-1 font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer whitespace-nowrap"
             >
               <span>View all</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {recentTransactions.length === 0 ? (
             <div className="py-8 text-center space-y-3">
-              <div className="w-10 h-10 rounded-lg mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+              <div className="w-10 h-10 rounded-xl mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
                 <ReceiptText className="w-5 h-5" />
               </div>
               <div className="max-w-xs mx-auto">
@@ -164,7 +164,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAdd("EXPENSE")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors"
+                className="artho-btn-primary artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Log First Entry</span>

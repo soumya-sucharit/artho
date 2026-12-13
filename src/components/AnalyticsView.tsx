@@ -28,6 +28,7 @@ import {
   formatMultiCurrencyMinor,
   getCurrencySymbol,
 } from "../utils/money";
+import { SPRING_BAR, SPRING_TAB } from "../utils/motion";
 import { TransactionRow } from "./DashboardCards";
 
 interface AnalyticsViewProps {
@@ -207,7 +208,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div
             role="group"
             aria-label="Currency filter"
-            className="inline-flex items-center p-1 rounded-lg border"
+            className="inline-flex items-center p-1 rounded-xl border"
             style={{
               backgroundColor: "var(--surface-subtle)",
               borderColor: "var(--border-subtle)",
@@ -224,13 +225,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     onSelectCurrency(code);
                     clearDrillFilter();
                   }}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`artho-press relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
+                      ? "text-[var(--text-primary)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {getCurrencySymbol(code)} {code}
+                  {active && (
+                    <motion.span
+                      layoutId="analytics-currency-pill"
+                      transition={SPRING_TAB}
+                      className="artho-glass-chip absolute inset-0 rounded-lg"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {getCurrencySymbol(code)} {code}
+                  </span>
                 </button>
               );
             })}
@@ -245,11 +255,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               onSelectAccount(e.target.value);
               clearDrillFilter();
             }}
-            className="px-3 py-2 rounded-lg text-xs font-medium border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            style={{
-              backgroundColor: "var(--surface-card)",
-              borderColor: "var(--border-subtle)",
-            }}
+            className="artho-input px-3 py-2 rounded-xl text-xs font-medium"
           >
             <option value="ALL">All {currency} accounts</option>
             {selectableAccounts.map((acc) => (
@@ -265,7 +271,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       {/* Period Selector Bar */}
       <section
         aria-label="Reporting period"
-        className="artho-card rounded-xl p-4 space-y-3"
+        className="artho-card rounded-2xl p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center gap-1.5">
           {PERIOD_OPTIONS.map((opt) => {
@@ -279,13 +285,20 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   onSelectPeriodPreset(opt.value);
                   clearDrillFilter();
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`artho-press relative px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? "bg-[var(--accent)] border-[var(--accent)] text-white"
+                    ? "border-transparent text-white"
                     : "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
                 }`}
               >
-                {opt.label}
+                {active && (
+                  <motion.span
+                    layoutId="analytics-period-pill"
+                    transition={SPRING_TAB}
+                    className="artho-btn-primary absolute inset-0 rounded-xl"
+                  />
+                )}
+                <span className="relative z-10">{opt.label}</span>
               </button>
             );
           })}
@@ -309,11 +322,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     onCustomStartDateChange(e.target.value);
                     clearDrillFilter();
                   }}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
+                  className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                 />
               </div>
 
@@ -332,11 +341,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     onCustomEndDateChange(e.target.value);
                     clearDrillFilter();
                   }}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
+                  className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -353,9 +358,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       {report.totals.totalCount === 0 ? (
         <section
           data-testid="analytics-empty-state"
-          className="artho-card rounded-xl p-8 tablet:p-10 text-center space-y-4"
+          className="artho-card rounded-2xl p-8 tablet:p-10 text-center space-y-4"
         >
-          <div className="w-11 h-11 rounded-lg mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+          <div className="w-11 h-11 rounded-xl mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
             <BarChart3 className="w-5 h-5" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
@@ -376,7 +381,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAdd("INCOME")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#0B7D5F] hover:brightness-110 transition-colors cursor-pointer"
+              className="artho-btn-primary artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Income</span>
@@ -384,7 +389,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAdd("EXPENSE")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+              className="artho-glass-chip artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Expense</span>
@@ -395,7 +400,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <>
           {/* Row 1: 4-Column Financial Summary Strip */}
           <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-4">
-            <section className="artho-card rounded-xl p-5 flex flex-col justify-between">
+            <section className="artho-card rounded-2xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <p className="type-label text-[var(--text-muted)]">
                   Income ({currency})
@@ -428,7 +433,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               </p>
             </section>
 
-            <section className="artho-card rounded-xl p-5 flex flex-col justify-between">
+            <section className="artho-card rounded-2xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <p className="type-label text-[var(--text-muted)]">
                   Expenses ({currency})
@@ -461,7 +466,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               </p>
             </section>
 
-            <section className="artho-card rounded-xl p-5 flex flex-col justify-between">
+            <section className="artho-card rounded-2xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <p className="type-label text-[var(--text-muted)]">
                   Net Cash Flow ({currency})
@@ -484,7 +489,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               </p>
             </section>
 
-            <section className="artho-card rounded-xl p-5 flex flex-col justify-between">
+            <section className="artho-card rounded-2xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <p className="type-label text-[var(--text-muted)]">
                   Daily Avg Spend ({currency})
@@ -506,7 +511,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div className="grid grid-cols-1 desktop:grid-cols-[1.35fr_1fr] gap-4">
             <section
               aria-label="Income and spending over time"
-              className="artho-card rounded-xl p-5 flex flex-col justify-between space-y-4"
+              className="artho-card rounded-2xl p-5 flex flex-col justify-between space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -540,34 +545,36 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div
                     role="group"
                     aria-label="Chart display mode"
-                    className="inline-flex items-center p-0.5 rounded-lg border"
+                    className="inline-flex items-center p-0.5 rounded-xl border"
                     style={{
                       backgroundColor: "var(--surface-subtle)",
                       borderColor: "var(--border-subtle)",
                     }}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setChartMode("bars")}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
-                        chartMode === "bars"
-                          ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-muted)]"
-                      }`}
-                    >
-                      Bars
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setChartMode("line")}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
-                        chartMode === "line"
-                          ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-muted)]"
-                      }`}
-                    >
-                      Line
-                    </button>
+                    {(["bars", "line"] as const).map((mode) => {
+                      const active = chartMode === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setChartMode(mode)}
+                          className={`artho-press relative px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer capitalize ${
+                            active
+                              ? "text-[var(--text-primary)] font-semibold"
+                              : "text-[var(--text-muted)]"
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="analytics-chart-mode-pill"
+                              transition={SPRING_TAB}
+                              className="artho-glass-chip absolute inset-0 rounded-lg"
+                            />
+                          )}
+                          <span className="relative z-10">{mode}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -620,30 +627,38 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                               type="button"
                               onClick={() => handleToggleBucketDrill(bucket)}
                               title={`${bucket.label}: Income ${fmt(bucket.incomeMinor)} · Expenses ${fmt(bucket.expenseMinor)}`}
-                              className={`h-full flex items-end justify-center gap-1 rounded-md px-1 transition-colors cursor-pointer ${
+                              className={`artho-press h-full flex items-end justify-center gap-1 rounded-lg px-1 transition-colors cursor-pointer ${
                                 isSelected
                                   ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]"
                                   : "hover:bg-[var(--surface-subtle)]/70"
                               }`}
                             >
-                              <span
-                                className="w-2.5 tablet:w-3.5 rounded-t-sm block"
-                                style={{
+                              <motion.span
+                                initial={false}
+                                animate={{
                                   height:
                                     bucket.incomeMinor > 0
                                       ? `${Math.max(4, incPct)}%`
                                       : "3px",
+                                }}
+                                transition={SPRING_BAR}
+                                className="w-2.5 tablet:w-3.5 rounded-t-sm block"
+                                style={{
                                   opacity: bucket.incomeMinor > 0 ? 1 : 0.22,
                                   backgroundColor: "var(--income-fg)",
                                 }}
                               />
-                              <span
-                                className="w-2.5 tablet:w-3.5 rounded-t-sm block"
-                                style={{
+                              <motion.span
+                                initial={false}
+                                animate={{
                                   height:
                                     bucket.expenseMinor > 0
                                       ? `${Math.max(4, expPct)}%`
                                       : "3px",
+                                }}
+                                transition={SPRING_BAR}
+                                className="w-2.5 tablet:w-3.5 rounded-t-sm block"
+                                style={{
                                   opacity: bucket.expenseMinor > 0 ? 1 : 0.22,
                                   backgroundColor: "var(--expense-fg)",
                                 }}
@@ -668,9 +683,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                           key={bucket.key}
                           type="button"
                           onClick={() => handleToggleBucketDrill(bucket)}
-                          className={`py-1 px-1 rounded-md text-[11px] font-medium truncate cursor-pointer text-center ${
+                          className={`artho-press py-1 px-1 rounded-md text-[11px] font-medium truncate cursor-pointer text-center ${
                             isSelected
-                              ? "bg-[var(--accent)] text-white"
+                              ? "artho-btn-primary text-white"
                               : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                           }`}
                         >
@@ -694,7 +709,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             {/* Category Spending Donut with Click-to-Drill-Down */}
             <section
               aria-label="Spending breakdown by category"
-              className="artho-card rounded-xl p-5 flex flex-col justify-between space-y-4"
+              className="artho-card rounded-2xl p-5 flex flex-col justify-between space-y-4"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -734,7 +749,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                           onClick={() =>
                             handleToggleCategoryDrill(slice.category, "EXPENSE")
                           }
-                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer ${
+                          className={`artho-press w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left transition-colors cursor-pointer ${
                             active
                               ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]"
                               : "hover:bg-[var(--surface-subtle)]"
@@ -770,7 +785,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div className="grid grid-cols-1 desktop:grid-cols-2 gap-4">
             <section
               aria-label="Period comparisons"
-              className="artho-card rounded-xl p-5 space-y-4"
+              className="artho-card rounded-2xl p-5 space-y-4"
             >
               <div>
                 <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -814,7 +829,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                                 "EXPENSE",
                               )
                             }
-                            className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--surface-subtle)] text-left transition-colors cursor-pointer"
+                            className="artho-press w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-[var(--surface-subtle)] text-left transition-colors cursor-pointer"
                           >
                             <span className="type-label text-[var(--text-primary)] truncate">
                               {mover.category}
@@ -845,7 +860,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
             <section
               aria-label="Financial insights"
-              className="artho-card rounded-xl p-5 space-y-4"
+              className="artho-card rounded-2xl p-5 space-y-4"
             >
               <div>
                 <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -902,7 +917,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                                   setDrillType(insight.typeFilter);
                                 }
                               }}
-                              className="shrink-0 text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
+                              className="artho-press shrink-0 text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
                             >
                               Inspect
                             </button>
@@ -949,7 +964,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           {report.accountActivity.length > 0 && (
             <section
               aria-label="Account activity breakdown"
-              className="artho-card rounded-xl p-5 space-y-4"
+              className="artho-card rounded-2xl p-5 space-y-4"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
@@ -965,7 +980,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectAccount("ALL")}
-                    className="text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
+                    className="artho-press text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
                   >
                     Show all {currency} accounts
                   </button>
@@ -982,7 +997,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       onClick={() =>
                         onSelectAccount(isSelected ? "ALL" : acc.accountId)
                       }
-                      className={`w-full py-3 px-2 rounded-lg flex flex-col tablet:flex-row tablet:items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                      className={`artho-press w-full py-3 px-2.5 rounded-xl flex flex-col tablet:flex-row tablet:items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
                         isSelected
                           ? "bg-[var(--accent-soft)]"
                           : "hover:bg-[var(--surface-subtle)]"
@@ -1025,7 +1040,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <section
             aria-label="Analytics transaction drill-down"
             data-testid="analytics-drilldown-section"
-            className="artho-card rounded-xl p-5 space-y-4"
+            className="artho-card rounded-2xl p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1048,7 +1063,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   type="button"
                   data-testid="clear-drilldown-btn"
                   onClick={clearDrillFilter}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  className="artho-glass-chip artho-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Clear selection</span>
@@ -1104,7 +1119,7 @@ const CategoryProgressCard: React.FC<{
   onSelectCategory,
 }) => {
   return (
-    <section className="artho-card rounded-xl p-5 space-y-4">
+    <section className="artho-card rounded-2xl p-5 space-y-4">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="type-section-heading text-[var(--text-primary)]">
           {title}
@@ -1129,7 +1144,7 @@ const CategoryProgressCard: React.FC<{
                 key={item.category}
                 type="button"
                 onClick={() => onSelectCategory(item.category)}
-                className={`w-full text-left p-2 -mx-2 rounded-lg space-y-1.5 transition-colors cursor-pointer ${
+                className={`artho-press w-full text-left p-2 -mx-2 rounded-xl space-y-1.5 transition-colors cursor-pointer ${
                   isSelected
                     ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]"
                     : "hover:bg-[var(--surface-subtle)]"
@@ -1161,7 +1176,7 @@ const CategoryProgressCard: React.FC<{
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: ratio }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    transition={SPRING_BAR}
                     className="h-full w-full origin-left rounded-full"
                     style={{ backgroundColor: barColor }}
                   />

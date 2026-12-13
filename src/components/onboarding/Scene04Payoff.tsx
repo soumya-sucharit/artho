@@ -5,6 +5,7 @@ import {
   DEMO_GOALS,
   DEMO_NET_AVAILABLE_POISHA,
 } from "../../utils/onboardingState";
+import { SPRING_UI } from "../../utils/motion";
 import { formatPoisha } from "../../utils/money";
 import { AnimatedNumber } from "../AnimatedNumber";
 
@@ -12,6 +13,8 @@ interface Scene04PayoffProps {
   reducedMotion: boolean;
   onAudioCue?: (cue: "allocate") => void;
 }
+
+const GOAL_EMERALD_ACCENTS = ["#0B7D5F", "#8A6D3B"] as const;
 
 export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
   reducedMotion,
@@ -58,13 +61,13 @@ export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
     >
       {/* Editorial Story Copy */}
       <div className="desktop:col-span-5 space-y-4 text-center desktop:text-left">
-        <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#0B5D46]">
+        <p className="text-xs font-medium tracking-[0.14em] uppercase text-[var(--accent-fg)]">
           04 · The Payoff
         </p>
-        <h1 className="font-display text-3xl tablet:text-5xl font-bold tracking-tight text-[#111815] leading-[1.08] [text-wrap:balance]">
+        <h1 className="font-display text-3xl tablet:text-5xl font-bold tracking-[-0.025em] text-[var(--text-primary)] leading-[1.08] [text-wrap:balance]">
           Give every goal a direction.
         </h1>
-        <p className="text-sm tablet:text-base text-[#49534E] leading-relaxed max-w-md mx-auto desktop:mx-0">
+        <p className="text-sm tablet:text-base text-[var(--text-muted)] leading-relaxed max-w-md mx-auto desktop:mx-0">
           Set aside savings from your available money into dedicated goal jars—so
           future plans grow without blurring what is safe to spend today.
         </p>
@@ -83,7 +86,7 @@ export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
                 onAudioCue?.("allocate");
               }, 1150);
             }}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-[#0B5D46] bg-white/68 hover:bg-white/90 backdrop-blur-md border border-white/85 shadow-xs transition-all cursor-pointer"
+            className="artho-glass-chip artho-press inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-[var(--accent-fg)] cursor-pointer"
           >
             <Target className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Replay goal allocation</span>
@@ -95,38 +98,40 @@ export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
       <div className="desktop:col-span-7 space-y-3.5">
         {/* Top Balance Split: Available vs Reserved */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl p-4 bg-white/62 backdrop-blur-xl backdrop-saturate-150 border border-white/80 shadow-[0_16px_40px_-14px_rgba(17,24,21,0.12),inset_0_1px_0_rgba(255,255,255,0.92)]">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#4D5751]">
+          <div className="artho-card relative overflow-hidden rounded-2xl p-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+            />
+            <p className="relative z-10 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
               Available Money
             </p>
             <AnimatedNumber
               valuePoisha={availableAfterAlloc}
               stepPoisha={100}
               data-testid="scene04-available-money"
-              className="mt-1.5 block font-mono-tabular text-xl tablet:text-2xl font-bold text-[#0B7D5F]"
+              className="relative z-10 mt-1.5 block font-mono-tabular text-xl tablet:text-2xl font-bold text-[var(--income-fg)]"
             />
-            <p className="mt-1 text-[11px] text-[#5A6078]">
+            <p className="relative z-10 mt-1 text-[11px] text-[var(--text-muted)]">
               Free to spend daily
             </p>
           </div>
 
-          <div
-            className="rounded-2xl p-4 backdrop-blur-xl backdrop-saturate-150 border border-indigo-200/70 shadow-[0_16px_40px_-14px_rgba(67,56,202,0.14),inset_0_1px_0_rgba(255,255,255,0.92)]"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(238, 240, 255, 0.68) 100%)",
-            }}
-          >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#4D5751]">
+          <div className="artho-hero relative overflow-hidden rounded-2xl p-4 text-white">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/15 to-transparent"
+            />
+            <p className="relative z-10 text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-200/80">
               Reserved for Goals
             </p>
             <AnimatedNumber
               valuePoisha={totalReserved}
               stepPoisha={100}
               data-testid="scene04-reserved-money"
-              className="mt-1.5 block font-mono-tabular text-xl tablet:text-2xl font-bold text-[#3730A3]"
+              className="relative z-10 mt-1.5 block font-mono-tabular text-xl tablet:text-2xl font-bold text-white"
             />
-            <p className="mt-1 text-[11px] text-[#5A6078]">
+            <p className="relative z-10 mt-1 text-[11px] text-emerald-100/80">
               Protected inside jars
             </p>
           </div>
@@ -135,6 +140,7 @@ export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
         {/* Multiple Savings Goal Cards with Rising Ambient Fill */}
         <div className="grid grid-cols-1 tablet:grid-cols-2 gap-3">
           {DEMO_GOALS.map((goal, idx) => {
+            const barColor = GOAL_EMERALD_ACCENTS[idx % GOAL_EMERALD_ACCENTS.length];
             const isAllocated = allocatedStep >= idx + 1;
             const currentAllocated =
               goal.initialAllocatedPoisha +
@@ -147,42 +153,48 @@ export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
             return (
               <motion.article
                 key={goal.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: idx * 0.12,
-                  duration: 0.45,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="relative overflow-hidden rounded-2xl bg-white/64 backdrop-blur-xl backdrop-saturate-150 border border-white/85 p-4 shadow-[0_18px_42px_-14px_rgba(17,24,21,0.12),inset_0_1px_0_rgba(255,255,255,0.94)] space-y-3"
+                transition={{ ...SPRING_UI, delay: idx * 0.1 }}
+                className="artho-card relative overflow-hidden rounded-2xl p-4 space-y-3"
               >
-                {/* Subtle rising ambient goal liquid tint inside frosted jar */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+                />
+                {/* Subtle rising ambient goal tint inside frosted jar */}
                 <motion.div
                   aria-hidden="true"
                   initial={false}
                   animate={{ height: `${pct}%` }}
-                  transition={{ type: "spring", stiffness: 120, damping: 24 }}
-                  className="pointer-events-none absolute inset-x-0 bottom-0 opacity-[0.1]"
+                  transition={SPRING_UI}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 opacity-[0.09]"
                   style={{
-                    background: `linear-gradient(0deg, ${goal.accentColor} 0%, transparent 100%)`,
+                    background: `linear-gradient(0deg, ${barColor} 0%, transparent 100%)`,
                   }}
                 />
 
                 <div className="relative z-10 flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-[11px] text-[#5A6078]">{goal.category}</p>
-                    <h2 className="font-display text-base font-bold text-[#111322] mt-0.5">
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      {goal.category}
+                    </p>
+                    <h2 className="font-display text-base font-bold text-[var(--text-primary)] mt-0.5">
                       {goal.name}
                     </h2>
                   </div>
 
                   {isAllocated && (
                     <motion.span
-                      initial={reducedMotion ? false : { opacity: 0, scale: 0.85 }}
+                      initial={reducedMotion ? false : { opacity: 0, scale: 0.88 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-semibold text-[#0B7D5F] whitespace-nowrap shrink-0"
+                      transition={SPRING_UI}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-semibold text-[var(--income-fg)] whitespace-nowrap shrink-0"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <CheckCircle2
+                        className="w-3.5 h-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>+{formatPoisha(goal.addedAllocationPoisha)}</span>
                     </motion.span>
                   )}
@@ -193,24 +205,20 @@ export const Scene04Payoff: React.FC<Scene04PayoffProps> = ({
                     <AnimatedNumber
                       valuePoisha={currentAllocated}
                       stepPoisha={100}
-                      className="font-mono-tabular font-semibold text-[#111322]"
+                      className="font-mono-tabular font-semibold text-[var(--text-primary)]"
                     />
-                    <span className="font-mono-tabular text-[#5A6078]">
+                    <span className="font-mono-tabular text-[var(--text-muted)]">
                       Target {formatPoisha(goal.targetPoisha)} ({pct}%)
                     </span>
                   </div>
 
-                  <div className="w-full h-2.5 rounded-full overflow-hidden bg-[#111815]/[0.07]">
+                  <div className="w-full h-2.5 rounded-full overflow-hidden bg-[var(--donut-track)]">
                     <motion.div
                       initial={false}
                       animate={{ width: `${pct}%` }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 180,
-                        damping: 26,
-                      }}
+                      transition={SPRING_UI}
                       className="h-full rounded-full"
-                      style={{ backgroundColor: goal.accentColor }}
+                      style={{ backgroundColor: barColor }}
                     />
                   </div>
                 </div>

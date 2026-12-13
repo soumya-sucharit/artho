@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -19,6 +19,7 @@ import {
   formatDisplayDate,
   formatMonthYearLabel,
 } from "../utils/finance";
+import { SPRING_BAR, SPRING_TAB, SPRING_UI } from "../utils/motion";
 import {
   formatMultiCurrencyMinor,
   formatPoisha,
@@ -41,24 +42,62 @@ export const MonthStepperPill: React.FC<MonthStepperPillProps> = ({
   onPrev,
   onNext,
 }) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const prevMonthRef = useRef(yearMonth);
+  const [direction, setDirection] = useState<1 | -1>(1);
+
+  useEffect(() => {
+    if (yearMonth !== prevMonthRef.current) {
+      setDirection(yearMonth > prevMonthRef.current ? 1 : -1);
+      prevMonthRef.current = yearMonth;
+    }
+  }, [yearMonth]);
+
   return (
-    <div className="artho-card inline-flex items-center rounded-lg p-0.5 shadow-xs">
+    <div className="artho-card inline-flex items-center rounded-xl p-0.5 overflow-hidden">
       <button
         type="button"
-        onClick={onPrev}
+        onClick={() => {
+          setDirection(-1);
+          onPrev();
+        }}
         aria-label="Previous month"
-        className="w-8 h-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors duration-150 cursor-pointer"
+        className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
-      <span className="px-3 type-label font-semibold text-[var(--text-primary)] whitespace-nowrap min-w-[126px] text-center">
-        {formatMonthYearLabel(yearMonth)}
-      </span>
+
+      <div className="relative px-3 min-w-[132px] h-7 flex items-center justify-center overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={yearMonth}
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, x: direction * 14 }
+            }
+            animate={{ opacity: 1, x: 0 }}
+            exit={
+              prefersReducedMotion
+                ? undefined
+                : { opacity: 0, x: direction * -14 }
+            }
+            transition={SPRING_TAB}
+            className="type-label font-semibold text-[var(--text-primary)] whitespace-nowrap text-center"
+          >
+            {formatMonthYearLabel(yearMonth)}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+
       <button
         type="button"
-        onClick={onNext}
+        onClick={() => {
+          setDirection(1);
+          onNext();
+        }}
         aria-label="Next month"
-        className="w-8 h-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors duration-150 cursor-pointer"
+        className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
       >
         <ChevronRight className="w-4 h-4" />
       </button>
@@ -67,7 +106,7 @@ export const MonthStepperPill: React.FC<MonthStepperPillProps> = ({
 };
 
 /* -------------------------------------------------------------------------- */
-/*  AvailableBalanceHeroCard                                                  */
+/*  AvailableBalanceHeroCard (Smoked Titanium Emerald Vault Centerpiece)      */
 /* -------------------------------------------------------------------------- */
 interface AvailableBalanceHeroCardProps {
   availableBalancePoisha: number;
@@ -87,32 +126,43 @@ export const AvailableBalanceHeroCard: React.FC<
   accountName,
 }) => {
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label="Available Balance"
-      className="artho-hero relative rounded-xl p-5 text-white overflow-hidden flex flex-col justify-between min-h-[164px] transition-all duration-300 hover:shadow-[0_0_30px_rgba(99,102,241,0.25)]"
+      className="artho-hero relative rounded-2xl p-5 text-white overflow-hidden flex flex-col justify-between min-h-[164px]"
     >
-      {/* Subtle hairline sparkline */}
+      {/* Top specular glass catch & ambient emerald refraction */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/[0.14] to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-14 -right-10 w-44 h-44 rounded-full opacity-45"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, transparent 72%)",
+        }}
+      />
+
+      {/* Subtle hairline emerald trajectory sparkline */}
       <svg
-        className="pointer-events-none absolute bottom-8 right-0 w-[55%] h-20 opacity-25"
+        className="pointer-events-none absolute bottom-8 right-0 w-[55%] h-20 opacity-30"
         viewBox="0 0 240 90"
         fill="none"
         aria-hidden="true"
       >
         <path
           d="M6 76 C45 72, 68 48, 102 52 C136 56, 154 28, 192 24 C210 22, 222 16, 228 14"
-          stroke="rgba(255,255,255,0.65)"
-          strokeWidth="1.75"
+          stroke="rgba(255,255,255,0.68)"
+          strokeWidth="1.65"
           strokeLinecap="round"
         />
-        <circle cx="228" cy="14" r="3" fill="#A5B4FC" />
+        <circle cx="228" cy="14" r="3.2" fill="#34D399" />
       </svg>
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="type-eyebrow text-[#9DA4C2]">
+          <p className="type-eyebrow text-emerald-200/80">
             Available Balance · {accountName}
           </p>
           <AnimatedNumber
@@ -123,41 +173,41 @@ export const AvailableBalanceHeroCard: React.FC<
         </div>
 
         <div
-          className="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center bg-white/[0.08] border border-white/10"
+          className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-white/[0.1] border border-white/15"
           aria-hidden="true"
         >
-          <Wallet className="w-4 h-4 text-[#C7D2FE]" />
+          <Wallet className="w-4 h-4 text-emerald-300" />
         </div>
       </div>
 
-      <div className="relative z-10 mt-5 pt-3 border-t border-white/10">
+      <div className="relative z-10 mt-5 pt-3 border-t border-white/12">
         <p
           data-testid="balance-formula-pill"
-          className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 type-meta text-[#9DA4C2]"
+          className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 type-meta text-emerald-100/75"
         >
           <span>
             Start{" "}
-            <span className="font-mono-tabular font-medium text-[#E2E7F7]">
+            <span className="font-mono-tabular font-medium text-white">
               {formatPoishaCompact(startingBalancePoisha)}
             </span>
           </span>
           <span aria-hidden="true">·</span>
           <span>
             In{" "}
-            <span className="font-mono-tabular font-medium text-[#E2E7F7]">
+            <span className="font-mono-tabular font-medium text-white">
               {formatPoishaCompact(totalIncomePoisha)}
             </span>
           </span>
           <span aria-hidden="true">·</span>
           <span>
             Out{" "}
-            <span className="font-mono-tabular font-medium text-[#E2E7F7]">
+            <span className="font-mono-tabular font-medium text-white">
               {formatPoishaCompact(totalExpensePoisha)}
             </span>
           </span>
         </p>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -185,14 +235,15 @@ export const IncomeSummaryCard: React.FC<SummaryCardProps> = ({
       : fallbackText;
 
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label={label}
-      className="artho-card rounded-xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0 transition-all duration-300 hover:shadow-[0_0_25px_rgba(52,211,153,0.18)]"
+      className="artho-card relative overflow-hidden rounded-2xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0"
     >
-      <div className="min-w-0">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
+      />
+      <div className="relative z-10 min-w-0">
         <div className="flex items-center justify-between gap-2 min-w-0">
           <p className="type-label text-[var(--text-muted)] truncate">
             {label}
@@ -206,7 +257,10 @@ export const IncomeSummaryCard: React.FC<SummaryCardProps> = ({
             }}
             aria-hidden="true"
           >
-            <ArrowDownLeft className="w-3.5 h-3.5 tablet:w-4 tablet:h-4" strokeWidth={2} />
+            <ArrowDownLeft
+              className="w-3.5 h-3.5 tablet:w-4 tablet:h-4"
+              strokeWidth={2}
+            />
           </div>
         </div>
 
@@ -217,7 +271,7 @@ export const IncomeSummaryCard: React.FC<SummaryCardProps> = ({
         />
       </div>
 
-      <div className="mt-4 pt-3 border-t border-[var(--divider-subtle)]">
+      <div className="relative z-10 mt-4 pt-3 border-t border-[var(--divider-subtle)]">
         <p
           className="type-meta font-medium leading-snug"
           style={{
@@ -230,7 +284,7 @@ export const IncomeSummaryCard: React.FC<SummaryCardProps> = ({
           {captionText}
         </p>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -247,14 +301,15 @@ export const ExpenseSummaryCard: React.FC<SummaryCardProps> = ({
       : fallbackText;
 
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label={label}
-      className="artho-card rounded-xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0 transition-all duration-300 hover:shadow-[0_0_25px_rgba(251,113,133,0.18)]"
+      className="artho-card relative overflow-hidden rounded-2xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0"
     >
-      <div className="min-w-0">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
+      />
+      <div className="relative z-10 min-w-0">
         <div className="flex items-center justify-between gap-2 min-w-0">
           <p className="type-label text-[var(--text-muted)] truncate">
             {label}
@@ -268,7 +323,10 @@ export const ExpenseSummaryCard: React.FC<SummaryCardProps> = ({
             }}
             aria-hidden="true"
           >
-            <ArrowUpRight className="w-3.5 h-3.5 tablet:w-4 tablet:h-4" strokeWidth={2} />
+            <ArrowUpRight
+              className="w-3.5 h-3.5 tablet:w-4 tablet:h-4"
+              strokeWidth={2}
+            />
           </div>
         </div>
 
@@ -279,7 +337,7 @@ export const ExpenseSummaryCard: React.FC<SummaryCardProps> = ({
         />
       </div>
 
-      <div className="mt-4 pt-3 border-t border-[var(--divider-subtle)]">
+      <div className="relative z-10 mt-4 pt-3 border-t border-[var(--divider-subtle)]">
         <p
           className="type-meta font-medium leading-snug"
           style={{
@@ -292,7 +350,7 @@ export const ExpenseSummaryCard: React.FC<SummaryCardProps> = ({
           {captionText}
         </p>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -310,6 +368,7 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
   totalExpensePoisha,
   monthLabel,
 }) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const size = 160;
   const strokeWidth = 18;
   const radius = (size - strokeWidth) / 2;
@@ -319,21 +378,22 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
   let cumulativeOffset = 0;
 
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label="Spending Overview"
-      className="artho-card @container rounded-xl p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-[0_0_25px_rgba(99,102,241,0.18)]"
+      className="artho-card relative overflow-hidden @container rounded-2xl p-5 flex flex-col justify-between"
     >
-      <div className="flex items-baseline justify-between gap-2 mb-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
+      />
+      <div className="relative z-10 flex items-baseline justify-between gap-2 mb-4">
         <h2 className="type-section-heading text-[var(--text-primary)]">
           Spending Overview
         </h2>
         <span className="type-meta text-[var(--text-muted)]">{monthLabel}</span>
       </div>
 
-      <div className="flex flex-col @[330px]:flex-row items-center gap-4 desktop:gap-5">
+      <div className="relative z-10 flex flex-col @[330px]:flex-row items-center gap-4 desktop:gap-5">
         <div className="relative w-[132px] h-[132px] desktop:w-[156px] desktop:h-[156px] shrink-0">
           <svg
             viewBox={`0 0 ${size} ${size}`}
@@ -351,7 +411,7 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
             />
 
             {totalExpensePoisha > 0 &&
-              slices.map((slice) => {
+              slices.map((slice, idx) => {
                 const rawLength =
                   (slice.amountPoisha / totalExpensePoisha) * circumference;
                 const drawLength = Math.max(0, rawLength - gapPx);
@@ -360,7 +420,7 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
                 cumulativeOffset += rawLength;
 
                 return (
-                  <circle
+                  <motion.circle
                     key={slice.category}
                     cx={size / 2}
                     cy={size / 2}
@@ -369,8 +429,14 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
                     stroke={slice.color}
                     strokeWidth={strokeWidth}
                     strokeDasharray={dashArray}
-                    strokeDashoffset={dashOffset}
                     strokeLinecap="butt"
+                    initial={
+                      prefersReducedMotion
+                        ? { strokeDashoffset: dashOffset, opacity: 1 }
+                        : { strokeDashoffset: dashOffset + drawLength, opacity: 0.4 }
+                    }
+                    animate={{ strokeDashoffset: dashOffset, opacity: 1 }}
+                    transition={{ ...SPRING_UI, delay: idx * 0.04 }}
                   />
                 );
               })}
@@ -388,33 +454,33 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
 
         <div className="w-full min-w-0 flex-1 space-y-2.5">
           {slices.map((slice) => (
-              <div
-                key={slice.category}
-                className="flex items-baseline justify-between gap-2"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="w-2.5 h-2.5 rounded-sm shrink-0 self-center"
-                    style={{ backgroundColor: slice.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="type-label truncate text-[var(--text-primary)]">
-                    {slice.category}
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-2.5 shrink-0 font-mono-tabular">
-                  <span className="type-tx-amount text-[var(--text-primary)]">
-                    {formatPoishaCompact(slice.amountPoisha)}
-                  </span>
-                  <span className="type-meta text-[var(--text-muted)] w-8 text-right">
-                    {slice.percent}%
-                  </span>
-                </div>
+            <div
+              key={slice.category}
+              className="flex items-baseline justify-between gap-2"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-sm shrink-0 self-center"
+                  style={{ backgroundColor: slice.color }}
+                  aria-hidden="true"
+                />
+                <span className="type-label truncate text-[var(--text-primary)]">
+                  {slice.category}
+                </span>
               </div>
-            ))}
+              <div className="flex items-baseline gap-2.5 shrink-0 font-mono-tabular">
+                <span className="type-tx-amount text-[var(--text-primary)]">
+                  {formatPoishaCompact(slice.amountPoisha)}
+                </span>
+                <span className="type-meta text-[var(--text-muted)] w-8 text-right">
+                  {slice.percent}%
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -432,6 +498,7 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
   activeMonth,
   onSelectMonth,
 }) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const peakPoisha = series.reduce(
     (max, p) => Math.max(max, p.incomePoisha, p.expensePoisha),
     0,
@@ -440,14 +507,15 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
   const halfPoisha = Math.trunc(scaleMax / 2);
 
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label="Monthly Trend"
-      className="artho-card rounded-xl p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-[0_0_25px_rgba(99,102,241,0.18)]"
+      className="artho-card relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
+      />
+      <div className="relative z-10 flex flex-wrap items-baseline justify-between gap-2 mb-4">
         <div className="flex items-baseline gap-2.5">
           <h2 className="type-section-heading text-[var(--text-primary)]">
             Monthly Trend
@@ -480,7 +548,7 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
         </div>
       </div>
 
-      <div className="flex items-stretch gap-3">
+      <div className="relative z-10 flex items-stretch gap-3">
         <div className="flex flex-col justify-between text-[11px] text-[var(--text-muted)] font-mono-tabular py-1 text-right min-w-[44px] h-[144px]">
           <span>{peakPoisha > 0 ? formatPoishaCompact(peakPoisha) : "—"}</span>
           <span>{peakPoisha > 0 ? formatPoishaCompact(halfPoisha) : "—"}</span>
@@ -513,29 +581,33 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
                   key={point.yearMonth}
                   className="h-full flex items-end justify-center gap-1.5"
                 >
-                  <div
+                  <motion.div
                     title={`${point.label} Income: ${formatPoisha(point.incomePoisha)}`}
-                    className="w-3 tablet:w-3.5 rounded-t-sm transition-transform duration-200"
-                    style={{
+                    className="w-3 tablet:w-3.5 rounded-t-sm"
+                    initial={prefersReducedMotion ? false : { height: 0 }}
+                    animate={{
                       height:
                         point.incomePoisha > 0
                           ? `${Math.max(4, incPct)}%`
                           : "3px",
                       opacity: point.incomePoisha > 0 ? 1 : 0.25,
-                      backgroundColor: "var(--income-fg)",
                     }}
+                    transition={SPRING_BAR}
+                    style={{ backgroundColor: "var(--income-fg)" }}
                   />
-                  <div
+                  <motion.div
                     title={`${point.label} Expenses: ${formatPoisha(point.expensePoisha)}`}
-                    className="w-3 tablet:w-3.5 rounded-t-sm transition-transform duration-200"
-                    style={{
+                    className="w-3 tablet:w-3.5 rounded-t-sm"
+                    initial={prefersReducedMotion ? false : { height: 0 }}
+                    animate={{
                       height:
                         point.expensePoisha > 0
                           ? `${Math.max(4, expPct)}%`
                           : "3px",
                       opacity: point.expensePoisha > 0 ? 1 : 0.25,
-                      backgroundColor: "var(--expense-fg)",
                     }}
+                    transition={SPRING_BAR}
+                    style={{ backgroundColor: "var(--expense-fg)" }}
                   />
                 </div>
               );
@@ -544,7 +616,7 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
         </div>
       </div>
 
-      <div className="mt-3 pl-[54px] grid grid-cols-5 gap-1.5">
+      <div className="relative z-10 mt-3 pl-[54px] grid grid-cols-5 gap-1.5">
         {series.map((point) => {
           const isActive = point.yearMonth === activeMonth;
           return (
@@ -552,9 +624,9 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
               key={point.yearMonth}
               type="button"
               onClick={() => onSelectMonth(point.yearMonth)}
-              className={`py-1 px-1 rounded-md text-[11px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+              className={`artho-press py-1 px-1 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? "bg-[var(--accent)] text-white shadow-xs"
+                  ? "artho-btn-primary"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
               }`}
             >
@@ -563,7 +635,7 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
           );
         })}
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -584,12 +656,10 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
   if (variant === "mobile-row") {
     return (
       <div className="grid grid-cols-2 gap-3">
-        <motion.button
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.98 }}
+        <button
           type="button"
           onClick={onAddIncome}
-          className="artho-card rounded-xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer transition-all hover:shadow-[0_0_20px_rgba(52,211,153,0.18)]"
+          className="artho-card artho-press rounded-2xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer"
         >
           <span
             className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
@@ -604,14 +674,12 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
           <span className="text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
             Add Income
           </span>
-        </motion.button>
+        </button>
 
-        <motion.button
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.98 }}
+        <button
           type="button"
           onClick={onAddExpense}
-          className="artho-card rounded-xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer transition-all hover:shadow-[0_0_20px_rgba(251,113,133,0.18)]"
+          className="artho-card artho-press rounded-2xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer"
         >
           <span
             className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
@@ -626,18 +694,15 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
           <span className="text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
             Add Expense
           </span>
-        </motion.button>
+        </button>
       </div>
     );
   }
 
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label="Quick Actions"
-      className="artho-card rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_25px_rgba(99,102,241,0.18)]"
+      className="artho-card rounded-2xl overflow-hidden"
     >
       <div className="px-5 pt-4 pb-2">
         <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -649,7 +714,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         <button
           type="button"
           onClick={onAddIncome}
-          className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-subtle)] transition-colors duration-150 cursor-pointer"
+          className="artho-press w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-subtle)] cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
@@ -672,7 +737,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         <button
           type="button"
           onClick={onAddExpense}
-          className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-subtle)] transition-colors duration-150 cursor-pointer"
+          className="artho-press w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-subtle)] cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
@@ -692,7 +757,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
           <ChevronRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
         </button>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -712,17 +777,18 @@ export const GoalsComingSoonCard: React.FC<GoalsComingSoonCardProps> = ({
   );
 
   return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+    <section
       aria-label="Savings Goals"
       onClick={onOpenGoals}
-      className={`artho-card rounded-xl p-4 tablet:p-5 flex items-center gap-4 transition-all duration-300 hover:shadow-[0_0_25px_rgba(16,185,129,0.2)] ${
-        onOpenGoals ? "cursor-pointer" : ""
+      className={`artho-card relative overflow-hidden rounded-2xl p-4 tablet:p-5 flex items-center gap-4 ${
+        onOpenGoals ? "artho-press cursor-pointer hover:brightness-[1.02]" : ""
       }`}
     >
-      <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-[var(--border-subtle)] bg-[var(--surface-subtle)] flex items-center justify-center">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
+      />
+      <div className="relative z-10 w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[var(--border-subtle)] bg-[var(--surface-subtle)] flex items-center justify-center">
         {!imgError ? (
           <img
             src={GHIBLI_GOALS_MEADOW}
@@ -736,7 +802,7 @@ export const GoalsComingSoonCard: React.FC<GoalsComingSoonCardProps> = ({
         )}
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1">
         <p className="type-eyebrow text-[var(--income-fg)]">
           {goals.length} Active {goals.length === 1 ? "Goal" : "Goals"}
         </p>
@@ -759,7 +825,7 @@ export const GoalsComingSoonCard: React.FC<GoalsComingSoonCardProps> = ({
           )}
         </p>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
@@ -781,11 +847,11 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
   const isIncome = transaction.type === "INCOME";
 
   return (
-    <div className="flex items-center justify-between gap-3 py-3 px-2 rounded-lg hover:bg-[var(--surface-subtle)] transition-colors duration-150">
+    <div className="flex items-center justify-between gap-3 py-3 px-2 rounded-xl hover:bg-[var(--surface-subtle)] transition-colors duration-150">
       <button
         type="button"
         onClick={() => onEdit(transaction)}
-        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+        className="artho-press flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer rounded-lg"
         aria-label={`Edit ${transaction.description}`}
       >
         <CategoryIcon
@@ -826,7 +892,7 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
             type="button"
             onClick={() => onDelete(transaction)}
             aria-label={`Delete ${transaction.description}`}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--expense-fg)] hover:bg-[var(--expense-soft)] transition-colors duration-150 cursor-pointer"
+            className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--expense-fg)] hover:bg-[var(--expense-soft)] cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
           </button>

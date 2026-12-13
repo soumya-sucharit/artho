@@ -44,15 +44,15 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
 }) => {
   const variantClasses =
     variant === "primary"
-      ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white shadow-sm"
-      : "bg-white dark:bg-[#191e30] border border-[var(--input-border)] text-[#111322] dark:text-[#f1f3f9] hover:bg-[var(--surface-subtle)] shadow-xs";
+      ? "artho-btn-primary"
+      : "artho-glass-chip hover:brightness-[1.03]";
 
   return (
     <button
       type="button"
       disabled={disabled || signingIn}
       onClick={onClick}
-      className={`min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.98] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${variantClasses} ${className}`}
+      className={`artho-press min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2.5 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${variantClasses} ${className}`}
     >
       <span
         className={

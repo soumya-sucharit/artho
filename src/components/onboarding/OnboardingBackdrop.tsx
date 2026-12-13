@@ -16,31 +16,31 @@ const SCENE_ORB_PALETTES: Record<
   }
 > = {
   1: {
-    // Scene 02: Warm amber-terracotta friction drifting against muted sage
+    // Scene 02: Warm crimson-amber friction drifting against muted emerald sage
     primary:
-      "radial-gradient(circle, rgba(201, 50, 68, 0.13) 0%, rgba(217, 160, 102, 0.12) 44%, transparent 72%)",
+      "radial-gradient(circle, rgba(201, 50, 68, 0.12) 0%, rgba(217, 160, 102, 0.11) 44%, transparent 72%)",
     secondary:
-      "radial-gradient(circle, rgba(11, 93, 70, 0.13) 0%, rgba(16, 185, 129, 0.05) 48%, transparent 74%)",
+      "radial-gradient(circle, rgba(11, 93, 70, 0.14) 0%, rgba(16, 185, 129, 0.05) 48%, transparent 74%)",
     accent:
-      "radial-gradient(circle, rgba(217, 180, 104, 0.18) 0%, transparent 70%)",
+      "radial-gradient(circle, rgba(217, 180, 104, 0.17) 0%, transparent 70%)",
   },
   2: {
-    // Scene 03: Forest emerald clarity & cool slate harmony
+    // Scene 03: Forest emerald clarity & champagne gold harmony
     primary:
-      "radial-gradient(circle, rgba(11, 125, 95, 0.18) 0%, rgba(16, 185, 129, 0.08) 46%, transparent 74%)",
+      "radial-gradient(circle, rgba(11, 125, 95, 0.18) 0%, rgba(16, 185, 129, 0.07) 46%, transparent 74%)",
     secondary:
-      "radial-gradient(circle, rgba(67, 56, 202, 0.11) 0%, rgba(99, 102, 241, 0.04) 50%, transparent 74%)",
+      "radial-gradient(circle, rgba(11, 93, 70, 0.13) 0%, rgba(16, 185, 129, 0.04) 50%, transparent 74%)",
     accent:
-      "radial-gradient(circle, rgba(217, 180, 104, 0.15) 0%, transparent 70%)",
+      "radial-gradient(circle, rgba(217, 180, 104, 0.16) 0%, transparent 70%)",
   },
   3: {
-    // Scene 04: Vibrant emerald + indigo goal growth
+    // Scene 04: Vibrant emerald + warm champagne goal growth
     primary:
-      "radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(11, 93, 70, 0.08) 48%, transparent 74%)",
+      "radial-gradient(circle, rgba(16, 185, 129, 0.19) 0%, rgba(11, 93, 70, 0.08) 48%, transparent 74%)",
     secondary:
-      "radial-gradient(circle, rgba(67, 56, 202, 0.14) 0%, rgba(55, 48, 163, 0.05) 50%, transparent 74%)",
+      "radial-gradient(circle, rgba(11, 93, 70, 0.14) 0%, rgba(13, 122, 92, 0.05) 50%, transparent 74%)",
     accent:
-      "radial-gradient(circle, rgba(235, 200, 130, 0.16) 0%, transparent 72%)",
+      "radial-gradient(circle, rgba(217, 180, 104, 0.18) 0%, transparent 72%)",
   },
   4: {
     // Scene 05: Serene emerald & warm champagne sanctuary
@@ -66,15 +66,14 @@ export const OnboardingBackdrop: React.FC<OnboardingBackdropProps> = ({
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Warm living atmospheric light & gradient field for Scenes 02-05 */}
+      {/* Living Emerald & Champagne atmospheric gradient field for Scenes 02-05 */}
       {!isDarkStage && (
         <>
-          {/* Base warm linen-to-ivory directional depth */}
           <div
             className="absolute inset-0 transition-opacity duration-700"
             style={{
               background:
-                "linear-gradient(135deg, #F6F3EB 0%, #EFECE1 48%, #E9E6DA 100%)",
+                "linear-gradient(135deg, var(--bg-page) 0%, var(--bg-page-alt) 100%)",
             }}
           />
 
@@ -138,10 +137,10 @@ export const OnboardingBackdrop: React.FC<OnboardingBackdropProps> = ({
           />
 
           {/* Subtle living architectural compass / orbital ledger rings in background */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-[0.42]">
+          <div className="absolute inset-0 flex items-center justify-center opacity-[0.42] dark:opacity-[0.26]">
             <motion.svg
               viewBox="0 0 900 900"
-              className="w-[1150px] h-[1150px] max-w-none text-[#0B5D46]"
+              className="w-[1150px] h-[1150px] max-w-none text-[#0B5D46] dark:text-emerald-400"
               animate={reducedMotion ? undefined : { rotate: 360 }}
               transition={{ duration: 72, repeat: Infinity, ease: "linear" }}
             >
@@ -207,16 +206,7 @@ export const OnboardingBackdrop: React.FC<OnboardingBackdropProps> = ({
         </>
       )}
 
-      {/* Tactile cinema / fine-paper film grain across the onboarding experience */}
-      <div
-        className="absolute inset-0 transition-opacity duration-500"
-        style={{
-          opacity: isDarkStage ? 0.08 : 0.13,
-          mixBlendMode: isDarkStage ? "screen" : "multiply",
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='arthoGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23arthoGrain)'/%3E%3C/svg%3E\")",
-        }}
-      />
+      {/* Unified subtle tactile grain is provided by body::after without duplicate SVG compositing */}
     </div>
   );
 };

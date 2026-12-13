@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Archive,
   ArchiveRestore,
@@ -24,6 +25,8 @@ import {
   parseAmountToMinorUnits,
   parsePositiveAmountToMinorUnits,
 } from "../utils/money";
+import { SPRING_TAB } from "../utils/motion";
+import { ModalShell } from "./FluidSheet";
 
 interface AccountsViewProps {
   accounts: AccountRecord[];
@@ -299,7 +302,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
               <button
                 type="button"
                 onClick={openTransferDialog}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                className="artho-glass-chip artho-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
                 <span>Transfer</span>
@@ -307,7 +310,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
               <button
                 type="button"
                 onClick={openExchangeDialog}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                className="artho-glass-chip artho-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Exchange</span>
@@ -317,7 +320,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+            className="artho-btn-primary artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Account</span>
@@ -328,7 +331,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
       {/* Per-currency held balances (strictly uncombined across currencies) */}
       <div className="grid grid-cols-1 tablet:grid-cols-3 gap-4">
         {currencyTotals.map((ct) => (
-          <section key={ct.currency} className="artho-card rounded-xl p-5">
+          <section key={ct.currency} className="artho-card rounded-2xl p-5">
             <div className="flex items-baseline justify-between gap-2">
               <p className="type-label text-[var(--text-muted)]">
                 Total {ct.currency} Balance
@@ -349,7 +352,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
         <div
           role="group"
           aria-label="Filter accounts by currency"
-          className="inline-flex items-center gap-1 p-1 rounded-lg border"
+          className="inline-flex items-center gap-1 p-1 rounded-xl border"
           style={{
             backgroundColor: "var(--surface-subtle)",
             borderColor: "var(--border-subtle)",
@@ -362,15 +365,24 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
                 key={code}
                 type="button"
                 onClick={() => setSelectedCurrencyFilter(code)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`artho-press relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
+                    ? "text-[var(--text-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                {code === "ALL"
-                  ? "All Currencies"
-                  : `${getCurrencySymbol(code)} ${code}`}
+                {active && (
+                  <motion.span
+                    layoutId="accounts-currency-pill"
+                    transition={SPRING_TAB}
+                    className="artho-glass-chip absolute inset-0 rounded-lg"
+                  />
+                )}
+                <span className="relative z-10">
+                  {code === "ALL"
+                    ? "All Currencies"
+                    : `${getCurrencySymbol(code)} ${code}`}
+                </span>
               </button>
             );
           })}
@@ -380,7 +392,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
-            className="text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
+            className="artho-press text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
           >
             {showArchived
               ? "Hide archived accounts"
@@ -404,13 +416,13 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
           return (
             <article
               key={acc.id}
-              className={`artho-card rounded-xl p-5 space-y-4 ${
+              className={`artho-card rounded-2xl p-5 space-y-4 ${
                 acc.archived ? "opacity-75" : ""
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] shrink-0">
                     <Wallet className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -435,7 +447,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
                         ? `Restore ${acc.name}`
                         : `Archive ${acc.name}`
                     }
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer shrink-0"
+                    className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer shrink-0"
                   >
                     {acc.archived ? (
                       <ArchiveRestore className="w-4 h-4" />
@@ -460,7 +472,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectActiveAccount(acc.id)}
-                    className="text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
+                    className="artho-press text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
                   >
                     Set as default
                   </button>
@@ -473,7 +485,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
 
       {/* Transfers & Exchanges Log */}
       {(transfers.length > 0 || currencyExchanges.length > 0) && (
-        <section className="artho-card rounded-xl p-5 space-y-3">
+        <section className="artho-card rounded-2xl p-5 space-y-3">
           <h2 className="type-section-heading text-[var(--text-primary)]">
             Transfers & Exchanges
           </h2>
@@ -541,392 +553,343 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
       )}
 
       {/* Create Account Modal */}
-      {showCreateModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Add account"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
-        >
-          <form
-            onSubmit={handleCreateSubmit}
-            className="artho-card rounded-xl p-5 max-w-md w-full space-y-4 shadow-2xl"
+      <AnimatePresence>
+        {showCreateModal && (
+          <ModalShell
+            ariaLabel="Add account"
+            onClose={() => setShowCreateModal(false)}
           >
-            <div className="flex items-center justify-between">
-              <h2 className="type-feature-title text-[var(--text-primary)]">
-                Add Account
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block type-label text-[var(--text-primary)] mb-1">
-                  Account Name
-                </label>
-                <input
-                  type="text"
-                  value={accName}
-                  onChange={(e) => {
-                    setAccName(e.target.value);
-                    setAccError(null);
-                  }}
-                  placeholder="e.g. USD Freelance Wallet"
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
-                />
+            <form
+              onSubmit={handleCreateSubmit}
+              className="p-5 tablet:p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="type-feature-title text-[var(--text-primary)]">
+                  Add Account
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  aria-label="Close modal"
+                  className="artho-press w-8 h-8 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-3">
                 <div>
                   <label className="block type-label text-[var(--text-primary)] mb-1">
-                    Currency
+                    Account Name
                   </label>
-                  <select
-                    value={accCurrency}
-                    onChange={(e) =>
-                      setAccCurrency(e.target.value as CurrencyCode)
-                    }
-                    className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
+                  <input
+                    type="text"
+                    value={accName}
+                    onChange={(e) => {
+                      setAccName(e.target.value);
+                      setAccError(null);
                     }}
-                  >
-                    {SUPPORTED_CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c} ({getCurrencySymbol(c)})
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="e.g. USD Freelance Wallet"
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block type-label text-[var(--text-primary)] mb-1">
+                      Currency
+                    </label>
+                    <select
+                      value={accCurrency}
+                      onChange={(e) =>
+                        setAccCurrency(e.target.value as CurrencyCode)
+                      }
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                    >
+                      {SUPPORTED_CURRENCIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c} ({getCurrencySymbol(c)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block type-label text-[var(--text-primary)] mb-1">
+                      Type
+                    </label>
+                    <select
+                      value={accType}
+                      onChange={(e) => setAccType(e.target.value as AccountType)}
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                    >
+                      {ACCOUNT_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>
                   <label className="block type-label text-[var(--text-primary)] mb-1">
-                    Type
+                    Opening Balance ({accCurrency})
                   </label>
-                  <select
-                    value={accType}
-                    onChange={(e) => setAccType(e.target.value as AccountType)}
-                    className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
-                  >
-                    {ACCOUNT_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block type-label text-[var(--text-primary)] mb-1">
-                  Opening Balance ({accCurrency})
-                </label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={accStarting}
-                  onChange={(e) => {
-                    setAccStarting(e.target.value);
-                    setAccError(null);
-                  }}
-                  placeholder="0.00"
-                  className="w-full px-3 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
-                />
-              </div>
-
-              {accError && (
-                <p role="alert" className="type-meta text-[var(--expense-fg)]">
-                  {accError}
-                </p>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-muted)] cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] cursor-pointer"
-              >
-                Create Account
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Transfer Modal */}
-      {showTransferModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Internal transfer"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
-        >
-          <form
-            onSubmit={handleTransferSubmit}
-            className="artho-card rounded-xl p-5 max-w-md w-full space-y-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="type-feature-title text-[var(--text-primary)]">
-                Transfer Between Accounts
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowTransferModal(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              <div>
-                <label className="block type-label mb-1">From</label>
-                <select
-                  value={trFromId}
-                  onChange={(e) => setTrFromId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
-                >
-                  {activeAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} ({a.currency})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block type-label mb-1">To</label>
-                <select
-                  value={trToId}
-                  onChange={(e) => setTrToId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
-                >
-                  <option value="">Select destination</option>
-                  {activeAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} ({a.currency})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block type-label mb-1">Amount</label>
                   <input
                     type="text"
                     inputMode="decimal"
-                    value={trAmount}
-                    onChange={(e) => setTrAmount(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
+                    value={accStarting}
+                    onChange={(e) => {
+                      setAccStarting(e.target.value);
+                      setAccError(null);
                     }}
+                    placeholder="0.00"
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm font-mono-tabular"
                   />
+                </div>
+
+                {accError && (
+                  <p role="alert" className="type-meta text-[var(--expense-fg)]">
+                    {accError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="artho-btn-primary artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  Create Account
+                </button>
+              </div>
+            </form>
+          </ModalShell>
+        )}
+      </AnimatePresence>
+
+      {/* Transfer Modal */}
+      <AnimatePresence>
+        {showTransferModal && (
+          <ModalShell
+            ariaLabel="Internal transfer"
+            onClose={() => setShowTransferModal(false)}
+          >
+            <form
+              onSubmit={handleTransferSubmit}
+              className="p-5 tablet:p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="type-feature-title text-[var(--text-primary)]">
+                  Transfer Between Accounts
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowTransferModal(false)}
+                  aria-label="Close modal"
+                  className="artho-press w-8 h-8 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="block type-label mb-1">From</label>
+                  <select
+                    value={trFromId}
+                    onChange={(e) => setTrFromId(e.target.value)}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                  >
+                    {activeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.currency})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block type-label mb-1">To</label>
+                  <select
+                    value={trToId}
+                    onChange={(e) => setTrToId(e.target.value)}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                  >
+                    <option value="">Select destination</option>
+                    {activeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.currency})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block type-label mb-1">Amount</label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={trAmount}
+                      onChange={(e) => setTrAmount(e.target.value)}
+                      placeholder="0.00"
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm font-mono-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label className="block type-label mb-1">Date</label>
+                    <input
+                      type="date"
+                      value={trDate}
+                      onChange={(e) => setTrDate(e.target.value)}
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                    />
+                  </div>
+                </div>
+                {trError && (
+                  <p role="alert" className="type-meta text-[var(--expense-fg)]">
+                    {trError}
+                  </p>
+                )}
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowTransferModal(false)}
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="artho-btn-primary artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  Record Transfer
+                </button>
+              </div>
+            </form>
+          </ModalShell>
+        )}
+      </AnimatePresence>
+
+      {/* Currency Exchange Modal */}
+      <AnimatePresence>
+        {showExchangeModal && (
+          <ModalShell
+            ariaLabel="Currency exchange"
+            onClose={() => setShowExchangeModal(false)}
+          >
+            <form
+              onSubmit={handleExchangeSubmit}
+              className="p-5 tablet:p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="type-feature-title text-[var(--text-primary)]">
+                  Record Currency Exchange
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowExchangeModal(false)}
+                  aria-label="Close modal"
+                  className="artho-press w-8 h-8 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="block type-label mb-1">From Account</label>
+                  <select
+                    value={exFromId}
+                    onChange={(e) => setExFromId(e.target.value)}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                  >
+                    {activeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.currency})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block type-label mb-1">To Account</label>
+                  <select
+                    value={exToId}
+                    onChange={(e) => setExToId(e.target.value)}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
+                  >
+                    <option value="">Select destination</option>
+                    {activeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.currency})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block type-label mb-1">Sent Amount</label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={exFromAmount}
+                      onChange={(e) => setExFromAmount(e.target.value)}
+                      placeholder="0.00"
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm font-mono-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label className="block type-label mb-1">Received Amount</label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={exToAmount}
+                      onChange={(e) => setExToAmount(e.target.value)}
+                      placeholder="0.00"
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm font-mono-tabular"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block type-label mb-1">Date</label>
                   <input
                     type="date"
-                    value={trDate}
-                    onChange={(e) => setTrDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
+                    value={exDate}
+                    onChange={(e) => setExDate(e.target.value)}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                   />
                 </div>
+                {exError && (
+                  <p role="alert" className="type-meta text-[var(--expense-fg)]">
+                    {exError}
+                  </p>
+                )}
               </div>
-              {trError && (
-                <p role="alert" className="type-meta text-[var(--expense-fg)]">
-                  {trError}
-                </p>
-              )}
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowTransferModal(false)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-muted)] cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] cursor-pointer"
-              >
-                Record Transfer
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Currency Exchange Modal */}
-      {showExchangeModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Currency exchange"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
-        >
-          <form
-            onSubmit={handleExchangeSubmit}
-            className="artho-card rounded-xl p-5 max-w-md w-full space-y-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="type-feature-title text-[var(--text-primary)]">
-                Record Currency Exchange
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowExchangeModal(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              <div>
-                <label className="block type-label mb-1">From Account</label>
-                <select
-                  value={exFromId}
-                  onChange={(e) => setExFromId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowExchangeModal(false)}
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
-                  {activeAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} ({a.currency})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block type-label mb-1">To Account</label>
-                <select
-                  value={exToId}
-                  onChange={(e) => setExToId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="artho-btn-primary artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
-                  <option value="">Select destination</option>
-                  {activeAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} ({a.currency})
-                    </option>
-                  ))}
-                </select>
+                  Record Exchange
+                </button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block type-label mb-1">Sent Amount</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={exFromAmount}
-                    onChange={(e) => setExFromAmount(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block type-label mb-1">Received Amount</label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={exToAmount}
-                    onChange={(e) => setExToAmount(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block type-label mb-1">Date</label>
-                <input
-                  type="date"
-                  value={exDate}
-                  onChange={(e) => setExDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)]"
-                  style={{
-                    backgroundColor: "var(--input-bg)",
-                    borderColor: "var(--input-border)",
-                  }}
-                />
-              </div>
-              {exError && (
-                <p role="alert" className="type-meta text-[var(--expense-fg)]">
-                  {exError}
-                </p>
-              )}
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowExchangeModal(false)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-muted)] cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] cursor-pointer"
-              >
-                Record Exchange
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            </form>
+          </ModalShell>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -1,113 +1,43 @@
 import React from "react";
-import { SettingsSectionId, SettingsSectionMeta } from "./settingsConfig";
+import { motion } from "framer-motion";
+import { SPRING_TAB } from "../../utils/motion";
+import { SettingsSectionId } from "./settingsConfig";
 
 interface SettingsPageLayoutProps {
   title: string;
   subtitle: string;
-  sections: readonly SettingsSectionMeta[];
-  activeSection: SettingsSectionId;
-  onSelectSection: (id: SettingsSectionId) => void;
   children: React.ReactNode;
 }
 
 /**
- * Responsive shell for Settings:
- * - Mobile / Tablet (< 960px): compact horizontal section switcher + full-width stacked groups.
- * - Desktop (>= 960px): sticky section rail + readable-measure (660px) settings column.
+ * Clean, single-focus Settings layout without redundant sub-navigation rails.
  */
 export const SettingsPageLayout: React.FC<SettingsPageLayoutProps> = ({
   title,
   subtitle,
-  sections,
-  activeSection,
-  onSelectSection,
   children,
 }) => {
   return (
-    <div className="max-w-[920px] space-y-6 tablet:space-y-8">
+    <div className="max-w-[740px] space-y-5 tablet:space-y-6">
       <header className="space-y-1">
         <h1 className="type-page-title text-[var(--text-primary)]">{title}</h1>
         <p className="type-body text-[var(--text-muted)]">{subtitle}</p>
       </header>
 
-      {/* Mobile & Tablet quick-jump bar */}
-      {sections.length > 1 && (
-        <nav
-          aria-label="Settings sections"
-          className="desktop:hidden flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"
-        >
-          {sections.map((section) => {
-            const isActive = activeSection === section.id;
-            return (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => onSelectSection(section.id)}
-                aria-current={isActive ? "true" : undefined}
-                className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  isActive
-                    ? "bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-xs font-semibold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
-                }`}
-              >
-                {section.label}
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
-      {/* Desktop 2-column split / Single readable column on narrower screens */}
-      <div className="desktop:grid desktop:grid-cols-[196px_minmax(0,1fr)] desktop:gap-8 desktop:items-start">
-        {sections.length > 1 && (
-          <nav
-            aria-label="Settings categories"
-            className="hidden desktop:flex flex-col gap-1 sticky top-6"
-          >
-            {sections.map((section) => {
-              const isActive = activeSection === section.id;
-              return (
-                <button
-                  key={section.id}
-                  type="button"
-                  onClick={() => onSelectSection(section.id)}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer whitespace-nowrap truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                    isActive
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-fg)] font-semibold"
-                      : "text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
-                  }`}
-                >
-                  {section.label}
-                </button>
-              );
-            })}
-          </nav>
-        )}
-
-        <div className="min-w-0 max-w-[660px] space-y-7 tablet:space-y-8">
-          {children}
-        </div>
-      </div>
+      <div className="space-y-5 tablet:space-y-6">{children}</div>
     </div>
   );
 };
 
 interface SettingsGroupProps {
   id: SettingsSectionId;
-  title: string;
-  description?: string;
+  title?: string;
   children: React.ReactNode;
 }
 
-/**
- * Logical settings group: a restrained heading outside a single shared card
- * container so related rows share hairline dividers instead of duplicating cards.
- */
 export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   id,
   title,
-  description,
   children,
 }) => {
   const headingId = `settings-group-${id}`;
@@ -115,22 +45,19 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   return (
     <section
       id={id}
-      aria-labelledby={headingId}
-      className="scroll-mt-6 space-y-3"
+      aria-labelledby={title ? headingId : undefined}
+      className="space-y-2.5"
     >
-      <div className="px-0.5 space-y-0.5">
+      {title && (
         <h2
           id={headingId}
-          className="type-feature-title text-[var(--text-primary)]"
+          className="px-1 type-eyebrow text-[var(--text-muted)]"
         >
           {title}
         </h2>
-        {description && (
-          <p className="type-meta text-[var(--text-muted)]">{description}</p>
-        )}
-      </div>
+      )}
 
-      <div className="artho-card rounded-xl divide-y divide-[var(--divider-subtle)]">
+      <div className="artho-card rounded-2xl divide-y divide-[var(--divider-subtle)] overflow-hidden">
         {children}
       </div>
     </section>
@@ -219,7 +146,7 @@ export function SettingsSegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="grid grid-cols-2 tablet:inline-flex items-center p-1 rounded-lg border gap-1 w-full tablet:w-auto"
+      className="grid grid-cols-2 tablet:inline-flex items-center p-1 rounded-xl border gap-1 w-full tablet:w-auto"
       style={{
         backgroundColor: "var(--surface-subtle)",
         borderColor: "var(--border-subtle)",
@@ -234,14 +161,23 @@ export function SettingsSegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
-            className={`min-h-[40px] tablet:min-h-[34px] px-3.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+            className={`artho-press relative min-h-[40px] tablet:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               active
-                ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
+                ? "text-[var(--text-primary)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
-            {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
-            <span>{opt.label}</span>
+            {active && (
+              <motion.span
+                layoutId="settings-segmented-pill"
+                transition={SPRING_TAB}
+                className="artho-glass-chip absolute inset-0 rounded-lg"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
+              <span>{opt.label}</span>
+            </span>
           </button>
         );
       })}

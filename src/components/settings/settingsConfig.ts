@@ -1,8 +1,4 @@
-export type SettingsSectionId =
-  | "account"
-  | "profile"
-  | "appearance"
-  | "ledger";
+export type SettingsSectionId = "account" | "preferences";
 
 export interface SettingsSectionMeta {
   id: SettingsSectionId;
@@ -10,31 +6,16 @@ export interface SettingsSectionMeta {
   description: string;
 }
 
-/**
- * Declarative registry of Settings sections supported by the application.
- * New feature areas can append a section here and render a matching
- * <SettingsGroup> without altering page layout or navigation scaffolding.
- */
 export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "account",
-    label: "Cloud Sync",
-    description: "Back up and sync your ledger across devices with Google.",
+    label: "Account & Sync",
+    description: "Profile name and Google backup.",
   },
   {
-    id: "profile",
-    label: "Profile",
-    description: "How your name appears across the workspace.",
-  },
-  {
-    id: "appearance",
-    label: "Appearance",
-    description: "Display theme preferences for this device.",
-  },
-  {
-    id: "ledger",
-    label: "Ledger",
-    description: "Portable file export for your local records.",
+    id: "preferences",
+    label: "Preferences & Data",
+    description: "Theme, CSV export, and walkthrough.",
   },
 ];
 

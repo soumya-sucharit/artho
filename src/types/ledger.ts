@@ -172,9 +172,9 @@ export const DEFAULT_INCOME_CATEGORIES: readonly string[] = [
 ];
 
 export const DONUT_PALETTE: readonly string[] = [
-  "#5B4BE8",
-  "#4B7BEC",
-  "#F7A63B",
-  "#1AB896",
-  "#B5BCD6",
+  "#0B7D5F",
+  "#10B981",
+  "#C89D4C",
+  "#2A6F7D",
+  "#8D9B95",
 ];

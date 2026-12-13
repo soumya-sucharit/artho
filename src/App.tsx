@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { SPRING_UI } from "./utils/motion";
 import { AccountsView } from "./components/AccountsView";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { DashboardView } from "./components/DashboardView";
@@ -18,6 +19,7 @@ import { OneTimeSignInModal } from "./components/OneTimeSignInModal";
 import { SettingsView } from "./components/SettingsView";
 import { TransactionsView } from "./components/TransactionsView";
 import { useFirebase } from "./contexts/FirebaseContext";
+import { isTransientFirestoreUnavailableError } from "./utils/firestoreErrors";
 import {
   cloudCompleteOnboarding,
   cloudCreateAccount,
@@ -89,6 +91,7 @@ import {
 } from "./utils/entryGate";
 
 export default function App() {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const initialBoot = useMemo(() => {
     const storage =
       typeof window !== "undefined" ? window.localStorage : null;
@@ -184,6 +187,7 @@ export default function App() {
     signOutAccount,
   } = useFirebase();
   const [cloudFatalError, setCloudFatalError] = useState<Error | null>(null);
+  const [cloudRetryTick, setCloudRetryTick] = useState(0);
   const ledgerRef = useRef<LedgerStorageSchema>(ledger);
   ledgerRef.current = ledger;
 
@@ -193,6 +197,9 @@ export default function App() {
 
   const runCloudTask = useCallback((task: Promise<void>) => {
     void task.catch((err) => {
+      if (isTransientFirestoreUnavailableError(err)) {
+        return;
+      }
       setCloudFatalError(err instanceof Error ? err : new Error(String(err)));
     });
   }, []);
@@ -204,6 +211,31 @@ export default function App() {
 
     let disposed = false;
     let unsubscribeCloud: (() => void) | null = null;
+    let retryTimer: number | null = null;
+    let onlineListenerAttached = false;
+
+    const scheduleCloudRetry = () => {
+      if (disposed || typeof window === "undefined") return;
+      if (!onlineListenerAttached) {
+        onlineListenerAttached = true;
+        window.addEventListener(
+          "online",
+          () => {
+            if (!disposed) {
+              setCloudRetryTick((t) => t + 1);
+            }
+          },
+          { once: true },
+        );
+      }
+      if (retryTimer === null && navigator.onLine !== false) {
+        retryTimer = window.setTimeout(() => {
+          if (!disposed) {
+            setCloudRetryTick((t) => t + 1);
+          }
+        }, 4000);
+      }
+    };
 
     void ensureUserWorkspaceBootstrapped(
       uid,
@@ -232,6 +264,10 @@ export default function App() {
           },
           (err) => {
             if (!disposed) {
+              if (isTransientFirestoreUnavailableError(err)) {
+                scheduleCloudRetry();
+                return;
+              }
               setCloudFatalError(err);
             }
           },
@@ -239,6 +275,10 @@ export default function App() {
       })
       .catch((err) => {
         if (!disposed) {
+          if (isTransientFirestoreUnavailableError(err)) {
+            scheduleCloudRetry();
+            return;
+          }
           setCloudFatalError(
             err instanceof Error ? err : new Error(String(err)),
           );
@@ -247,11 +287,14 @@ export default function App() {
 
     return () => {
       disposed = true;
+      if (retryTimer !== null && typeof window !== "undefined") {
+        window.clearTimeout(retryTimer);
+      }
       if (unsubscribeCloud) {
         unsubscribeCloud();
       }
     };
-  }, [authReady, user?.uid, user?.displayName]);
+  }, [authReady, user?.uid, user?.displayName, cloudRetryTick, forceOnboarding]);
 
   // Evaluate existing-user one-time Google Sign-In pop-up once Firebase auth settles
   useEffect(() => {
@@ -1165,9 +1208,9 @@ export default function App() {
     >
       <motion.div
         key={activeView}
-        initial={{ opacity: 0, y: 12 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 320, damping: 30 }}
+        transition={SPRING_UI}
         className="relative z-10"
       >
         {activeView === "dashboard" && (

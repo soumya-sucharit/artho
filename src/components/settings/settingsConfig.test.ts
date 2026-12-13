@@ -6,7 +6,7 @@ import {
 } from "./settingsConfig";
 
 test("SETTINGS_SECTIONS defines unique ordered section entries", () => {
-  assert.ok(SETTINGS_SECTIONS.length >= 3);
+  assert.ok(SETTINGS_SECTIONS.length >= 2);
   const ids = SETTINGS_SECTIONS.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const section of SETTINGS_SECTIONS) {

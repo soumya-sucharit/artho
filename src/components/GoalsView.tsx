@@ -19,9 +19,11 @@ import {
   GoalStatus,
   SavingsGoalStub,
 } from "../types/ledger";
-import { formatDisplayDate, getTodayDateIso } from "../utils/finance";
+import { formatDisplayDate } from "../utils/finance";
 import { formatPoisha, parsePositiveBdtToPoisha } from "../utils/money";
+import { SPRING_BAR, SPRING_TAB, SPRING_UI } from "../utils/motion";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { ModalShell } from "./FluidSheet";
 
 interface GoalsViewProps {
   totalBalancePoisha: number;
@@ -254,7 +256,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           type="button"
           onClick={handleOpenCreate}
           aria-label="Create new savings goal"
-          className="self-start tablet:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors duration-150 cursor-pointer shadow-sm"
+          className="artho-btn-primary artho-press self-start tablet:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Goal</span>
@@ -263,11 +265,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
       {/* Overview Cards (Total Balance vs Available vs Reserved) */}
       <div className="grid grid-cols-1 tablet:grid-cols-3 gap-4">
-        <motion.div
-          whileHover={{ y: -3 }}
-          transition={{ type: "spring", stiffness: 350, damping: 28 }}
-          className="artho-card rounded-xl p-5 space-y-1.5"
-        >
+        <div className="artho-card rounded-2xl p-5 space-y-1.5">
           <p className="type-eyebrow text-[var(--text-muted)]">TOTAL BALANCE</p>
           <AnimatedNumber
             valuePoisha={totalBalancePoisha}
@@ -277,13 +275,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           <p className="type-meta text-[var(--text-muted)]">
             Starting balance + net cash flow
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          whileHover={{ y: -3 }}
-          transition={{ type: "spring", stiffness: 350, damping: 28 }}
-          className="artho-card rounded-xl p-5 space-y-1.5"
-        >
+        <div className="artho-card rounded-2xl p-5 space-y-1.5">
           <p className="type-eyebrow text-[var(--text-muted)]">AVAILABLE MONEY</p>
           <AnimatedNumber
             valuePoisha={availableBalancePoisha}
@@ -293,13 +287,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           <p className="type-meta text-[var(--text-muted)]">
             Free to spend or allocate
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          whileHover={{ y: -3 }}
-          transition={{ type: "spring", stiffness: 350, damping: 28 }}
-          className="artho-card rounded-xl p-5 space-y-1.5"
-        >
+        <div className="artho-card rounded-2xl p-5 space-y-1.5">
           <p className="type-eyebrow text-[var(--text-muted)]">RESERVED FOR GOALS</p>
           <div className="flex items-baseline justify-between gap-2">
             <AnimatedNumber
@@ -312,16 +302,26 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             </span>
           </div>
           <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--surface-subtle)] mt-2">
-            <div
-              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
-              style={{ width: `${overallProgressPct}%` }}
+            <motion.div
+              initial={false}
+              animate={{ width: `${overallProgressPct}%` }}
+              transition={SPRING_BAR}
+              className="h-full rounded-full bg-[var(--accent)]"
             />
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+      {/* Spring Segmented Filter Tabs */}
+      <div
+        role="group"
+        aria-label="Filter savings goals"
+        className="inline-flex flex-wrap items-center p-1 rounded-xl border gap-1"
+        style={{
+          backgroundColor: "var(--surface-subtle)",
+          borderColor: "var(--border-subtle)",
+        }}
+      >
         {(
           [
             { id: "active", label: "Active" },
@@ -336,13 +336,20 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setFilterTab(tab.id)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`artho-press relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 active
-                  ? "bg-[var(--accent)] text-white shadow-xs"
-                  : "bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  ? "text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {tab.label}
+              {active && (
+                <motion.span
+                  layoutId="goals-filter-pill"
+                  transition={SPRING_TAB}
+                  className="artho-glass-chip absolute inset-0 rounded-lg"
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
             </button>
           );
         })}
@@ -350,7 +357,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
       {/* Goals Grid */}
       {filteredGoals.length === 0 ? (
-        <div className="artho-card rounded-xl p-10 text-center space-y-3">
+        <div className="artho-card rounded-2xl p-10 text-center space-y-3">
           <div className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
             <Target className="w-6 h-6" />
           </div>
@@ -363,7 +370,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+            className="artho-btn-primary artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Create Goal</span>
@@ -393,38 +400,33 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <motion.article
                   key={goal.id}
                   layout
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
                   transition={{
-                    type: "spring",
-                    stiffness: 350,
-                    damping: 28,
-                    delay: Math.min(idx * 0.04, 0.2),
+                    ...SPRING_UI,
+                    delay: Math.min(idx * 0.03, 0.16),
                   }}
-                  className={`artho-card rounded-xl p-5 space-y-4 relative transition-all duration-300 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)] ${
-                    isPaused ? "opacity-75" : ""
+                  className={`artho-card rounded-2xl p-5 space-y-4 relative overflow-hidden ${
+                    isPaused ? "opacity-80" : ""
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
-                          {goal.category || "Personal"}
-                        </span>
+                      <div className="flex items-center gap-2 flex-wrap type-eyebrow text-[var(--text-muted)]">
+                        <span>{goal.category || "Personal"}</span>
                         {isPaused && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                            Paused
+                          <span className="text-amber-600 dark:text-amber-400">
+                            · Paused
                           </span>
                         )}
                         {isCompleted && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
-                            Completed
+                          <span className="inline-flex items-center gap-1 text-[var(--income-fg)]">
+                            · <CheckCircle2 className="w-3 h-3" /> Completed
                           </span>
                         )}
                       </div>
-                      <h3 className="type-feature-title text-[var(--text-primary)] mt-1.5 text-base">
+                      <h3 className="type-feature-title text-[var(--text-primary)] mt-1 text-base">
                         {goal.name}
                       </h3>
                       {goal.description && (
@@ -440,7 +442,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onClick={() => onTogglePauseGoal(goal.id)}
                         aria-label={isPaused ? "Resume goal" : "Pause goal"}
                         title={isPaused ? "Resume goal" : "Pause goal"}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                        className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                       >
                         {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                       </button>
@@ -449,7 +451,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onClick={() => handleOpenEdit(goal)}
                         aria-label="Edit goal"
                         title="Edit goal"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                        className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
@@ -458,7 +460,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         onClick={() => setDeleteTargetGoal(goal)}
                         aria-label="Delete goal"
                         title="Delete goal"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--expense-fg)] hover:bg-[var(--expense-soft)] transition-colors cursor-pointer"
+                        className="artho-press w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--expense-fg)] hover:bg-[var(--expense-soft)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -487,7 +489,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${progressPct}%` }}
-                        transition={{ type: "spring", stiffness: 220, damping: 26 }}
+                        transition={SPRING_BAR}
                         className="h-full rounded-full"
                         style={{
                           backgroundColor: isCompleted
@@ -511,9 +513,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         type="button"
                         disabled={isPaused}
                         onClick={() => handleOpenActionModal("allocate", goal)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`artho-press px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                           !isPaused
-                            ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white cursor-pointer"
+                            ? "artho-btn-primary cursor-pointer"
                             : "bg-[var(--surface-subtle)] text-[var(--text-muted)] cursor-not-allowed opacity-60"
                         }`}
                       >
@@ -524,10 +526,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         type="button"
                         disabled={goal.allocatedMinorUnits <= 0}
                         onClick={() => handleOpenActionModal("withdraw", goal)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                        className={`artho-press px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                           goal.allocatedMinorUnits > 0
-                            ? "border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
-                            : "border-[var(--border-subtle)] text-[var(--text-muted)] cursor-not-allowed opacity-60"
+                            ? "artho-glass-chip cursor-pointer"
+                            : "border border-[var(--border-subtle)] text-[var(--text-muted)] cursor-not-allowed opacity-60"
                         }`}
                       >
                         Withdraw
@@ -538,7 +540,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onCompleteGoal(goal.id)}
-                        className="text-xs font-semibold text-[var(--income-fg)] hover:underline cursor-pointer"
+                        className="artho-press text-xs font-semibold text-[var(--income-fg)] hover:underline cursor-pointer"
                       >
                         Mark Complete
                       </button>
@@ -552,7 +554,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       )}
 
       {/* Allocation / Goal History Section */}
-      <section aria-label="Goal activity history" className="artho-card rounded-xl p-5 space-y-4 mt-8">
+      <section aria-label="Goal activity history" className="artho-card rounded-2xl p-5 space-y-4 mt-8">
         <div>
           <h2 className="type-section-heading text-[var(--text-primary)]">
             Savings Activity History
@@ -571,12 +573,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             {goalHistory.map((hist) => {
               const isAlloc = hist.actionType === "ALLOCATED";
               const isWith = hist.actionType === "WITHDRAWN";
-              const isCreate = hist.actionType === "CREATED";
 
               return (
                 <div key={hist.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)] shrink-0 font-bold text-xs font-mono-tabular">
+                    <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)] shrink-0 font-bold text-xs font-mono-tabular">
                       {isAlloc ? "+" : isWith ? "−" : "•"}
                     </span>
                     <div className="min-w-0">
@@ -620,18 +621,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {/* ================================================================== */}
       <AnimatePresence>
         {showCreateModal && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Create savings goal"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          <ModalShell
+            ariaLabel="Create savings goal"
+            onClose={() => setShowCreateModal(false)}
           >
-            <motion.form
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            <form
               onSubmit={handleCreateSubmit}
-              className="artho-card rounded-2xl p-6 max-w-md w-full space-y-4 shadow-xl"
+              className="p-5 tablet:p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -640,7 +636,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  aria-label="Close modal"
+                  className="artho-press w-8 h-8 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -661,11 +658,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     }}
                     placeholder="e.g. New Laptop"
                     maxLength={50}
-                    className="w-full px-3.5 py-2 rounded-lg text-sm border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
+                    className="artho-input w-full px-3.5 py-2 rounded-xl text-sm placeholder:text-[var(--text-muted)]"
                   />
                 </div>
 
@@ -687,11 +680,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         setCreateError(null);
                       }}
                       placeholder="50000"
-                      className="w-full pl-8 pr-4 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full pl-8 pr-4 py-2 rounded-xl text-sm font-mono-tabular"
                     />
                   </div>
                 </div>
@@ -705,11 +694,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       id="create-category"
                       value={createCategory}
                       onChange={(e) => setCreateCategory(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                     >
                       {GOAL_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -728,11 +713,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       type="date"
                       value={createDate}
                       onChange={(e) => setCreateDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                     />
                   </div>
                 </div>
@@ -747,11 +728,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     onChange={(e) => setCreateDesc(e.target.value)}
                     placeholder="Notes or model specifications..."
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm placeholder:text-[var(--text-muted)]"
                   />
                 </div>
 
@@ -766,19 +743,19 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] cursor-pointer"
+                  className="artho-btn-primary artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   Create Goal
                 </button>
               </div>
-            </motion.form>
-          </div>
+            </form>
+          </ModalShell>
         )}
       </AnimatePresence>
 
@@ -787,18 +764,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {/* ================================================================== */}
       <AnimatePresence>
         {editingGoal && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Edit savings goal"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          <ModalShell
+            ariaLabel="Edit savings goal"
+            onClose={() => setEditingGoal(null)}
           >
-            <motion.form
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            <form
               onSubmit={handleEditSubmit}
-              className="artho-card rounded-2xl p-6 max-w-md w-full space-y-4 shadow-xl"
+              className="p-5 tablet:p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h2 className="type-section-heading text-[var(--text-primary)]">
@@ -807,7 +779,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingGoal(null)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  aria-label="Close modal"
+                  className="artho-press w-8 h-8 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -827,11 +800,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       setEditError(null);
                     }}
                     maxLength={50}
-                    className="w-full px-3.5 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
+                    className="artho-input w-full px-3.5 py-2 rounded-xl text-sm"
                   />
                 </div>
 
@@ -852,11 +821,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         setEditTarget(e.target.value);
                         setEditError(null);
                       }}
-                      className="w-full pl-8 pr-4 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full pl-8 pr-4 py-2 rounded-xl text-sm font-mono-tabular"
                     />
                   </div>
                 </div>
@@ -870,11 +835,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       id="edit-category"
                       value={editCategory}
                       onChange={(e) => setEditCategory(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                     >
                       {GOAL_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -893,11 +854,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       type="date"
                       value={editDate}
                       onChange={(e) => setEditDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                     />
                   </div>
                 </div>
@@ -911,11 +868,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     value={editDesc}
                     onChange={(e) => setEditDesc(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                    style={{
-                      backgroundColor: "var(--input-bg)",
-                      borderColor: "var(--input-border)",
-                    }}
+                    className="artho-input w-full px-3 py-2 rounded-xl text-sm"
                   />
                 </div>
 
@@ -930,19 +883,19 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingGoal(null)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] cursor-pointer"
+                  className="artho-btn-primary artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   Save Changes
                 </button>
               </div>
-            </motion.form>
-          </div>
+            </form>
+          </ModalShell>
         )}
       </AnimatePresence>
 
@@ -951,18 +904,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {/* ================================================================== */}
       <AnimatePresence>
         {activeModalAction && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${activeModalAction.type} money for goal`}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          <ModalShell
+            ariaLabel={`${activeModalAction.type} money for goal`}
+            onClose={() => setActiveModalAction(null)}
+            maxWidthClass="max-w-sm"
           >
-            <motion.form
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            <form
               onSubmit={handleActionSubmit}
-              className="artho-card rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl"
+              className="p-5 tablet:p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h2 className="type-section-heading text-[var(--text-primary)] capitalize">
@@ -971,7 +920,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveModalAction(null)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  aria-label="Close modal"
+                  className="artho-press w-8 h-8 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -982,7 +932,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   Goal: <strong className="text-[var(--text-primary)]">{activeModalAction.goal.name}</strong>
                 </p>
 
-                <div className="p-3 rounded-xl bg-[var(--surface-subtle)] space-y-1 text-xs">
+                <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-1 text-xs">
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Available Balance:</span>
                     <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
@@ -1014,11 +964,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         setModalAmountInput(e.target.value);
                         setModalError(null);
                       }}
-                      className="w-full pl-8 pr-4 py-2 rounded-lg text-sm font-mono-tabular border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                      style={{
-                        backgroundColor: "var(--input-bg)",
-                        borderColor: "var(--input-border)",
-                      }}
+                      className="artho-input w-full pl-8 pr-4 py-2 rounded-xl text-sm font-mono-tabular"
                     />
                   </div>
                 </div>
@@ -1034,19 +980,19 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveModalAction(null)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] cursor-pointer capitalize"
+                  className="artho-btn-primary artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer capitalize"
                 >
                   Confirm {activeModalAction.type}
                 </button>
               </div>
-            </motion.form>
-          </div>
+            </form>
+          </ModalShell>
         )}
       </AnimatePresence>
 
@@ -1055,19 +1001,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       {/* ================================================================== */}
       <AnimatePresence>
         {deleteTargetGoal && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Confirm goal deletion"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          <ModalShell
+            ariaLabel="Confirm goal deletion"
+            onClose={() => setDeleteTargetGoal(null)}
+            maxWidthClass="max-w-sm"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="artho-card rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl text-center"
-            >
-              <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            <div className="p-5 tablet:p-6 space-y-4 text-center">
+              <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-[var(--expense-soft)] border border-[var(--expense-border)] text-[var(--expense-fg)]">
                 <AlertCircle className="w-6 h-6" />
               </div>
 
@@ -1094,7 +1034,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeleteTargetGoal(null)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="artho-glass-chip artho-press px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1104,13 +1044,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     onDeleteGoal(deleteTargetGoal.id);
                     setDeleteTargetGoal(null);
                   }}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
+                  className="artho-press px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
                 >
                   Confirm Delete
                 </button>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </ModalShell>
         )}
       </AnimatePresence>
     </div>

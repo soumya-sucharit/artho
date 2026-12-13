@@ -6,18 +6,31 @@ import {
   signInWithPopup,
   signOut,
 } from "firebase/auth";
-import { doc, getDocFromServer, initializeFirestore } from "firebase/firestore";
+import {
+  doc,
+  getDocFromServer,
+  getFirestore,
+  initializeFirestore,
+} from "firebase/firestore";
 import firebaseConfig from "../firebase-applet-config.json";
 
 const app = initializeApp(firebaseConfig);
-export const db = initializeFirestore(
-  app,
-  {
-    experimentalForceLongPolling: true,
-    ignoreUndefinedProperties: true,
-  },
-  firebaseConfig.firestoreDatabaseId,
-);
+
+function createFirestoreClient() {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        experimentalForceLongPolling: true,
+      },
+      firebaseConfig.firestoreDatabaseId,
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+
+export const db = createFirestoreClient();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -25,9 +38,6 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 export { firebaseConfig };
 
 async function testConnection() {
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return;
-  }
   try {
     await getDocFromServer(doc(db, "test", "connection"));
   } catch (error) {
@@ -41,7 +51,17 @@ async function testConnection() {
 }
 
 if (typeof window !== "undefined") {
-  void testConnection();
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    window.addEventListener(
+      "online",
+      () => {
+        void testConnection();
+      },
+      { once: true },
+    );
+  } else {
+    void testConnection();
+  }
 }
 
 export enum OperationType {

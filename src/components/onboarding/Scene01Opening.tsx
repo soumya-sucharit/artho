@@ -1,12 +1,8 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import { ARTHO_LOGO_PRIMARY } from "../../constants/assets";
-
-const LazyScene01ThreeCanvas = lazy(() =>
-  import("./Scene01ThreeCanvas").then((mod) => ({
-    default: mod.Scene01ThreeCanvas,
-  })),
-);
+import { SPRING_UI } from "../../utils/motion";
+import { Scene01Centerpiece } from "./Scene01Centerpiece";
 
 interface Scene01OpeningProps {
   reducedMotion: boolean;
@@ -19,81 +15,35 @@ export const Scene01Opening: React.FC<Scene01OpeningProps> = ({
   logoUrl,
   onAudioCue,
 }) => {
-  const [progress, setProgress] = useState(reducedMotion ? 0.85 : 0);
-
   useEffect(() => {
     onAudioCue?.("reveal");
-    if (reducedMotion) {
-      setProgress(0.85);
-      return;
-    }
-
-    const startedAt = performance.now();
-    const durationMs = 5800;
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const next = Math.min(1, (now - startedAt) / durationMs);
-      setProgress(next);
-      if (next < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [reducedMotion, onAudioCue]);
-
-  const warmWashOpacity = Math.max(0, (progress - 0.68) / 0.32) * 0.45;
+  }, [onAudioCue]);
 
   return (
     <div
       data-testid="onboarding-scene-opening"
-      className="relative w-full flex-1 min-h-[calc(100dvh-152px)] flex flex-col items-center justify-end pb-14 tablet:pb-20 px-6 overflow-hidden select-none"
+      className="relative w-full flex-1 min-h-[calc(100dvh-148px)] flex flex-col items-center justify-between pt-4 pb-10 tablet:pb-14 px-6 overflow-hidden select-none bg-transparent"
     >
-      {/* Real-time 3D WebGL stage (lazy loaded with seamless dark fallback) */}
-      <Suspense
-        fallback={
-          <div className="absolute inset-0 bg-[#060a09] flex items-center justify-center">
-            <div className="w-24 h-24 rounded-full border border-emerald-500/20 bg-emerald-950/30" />
-          </div>
-        }
-      >
-        <LazyScene01ThreeCanvas
-          reducedMotion={reducedMotion}
-          progress={progress}
-          logoUrl={logoUrl}
-        />
-      </Suspense>
-
-      {/* Atmospheric dawn-of-clarity warm emerald wash near end of Scene 01 */}
+      {/* Subtle radial atmosphere vignette fading cleanly into full-screen obsidian emerald canvas */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0"
         style={{
-          opacity: warmWashOpacity,
           background:
-            "linear-gradient(180deg, rgba(16, 44, 34, 0.15) 0%, rgba(244, 241, 234, 0.22) 100%)",
+            "radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.16) 0%, rgba(10, 22, 18, 0.48) 46%, rgba(6, 10, 9, 0) 78%)",
         }}
       />
 
-      {/* Lower atmospheric scrim so editorial typography stays sharp below the 3D centerpiece */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-60 tablet:h-64"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(6, 10, 9, 0) 0%, rgba(6, 10, 9, 0.72) 55%, rgba(6, 10, 9, 0.92) 100%)",
-        }}
-      />
+      {/* Instant-paint GPU 3D Perspective Taka Medallion Stage */}
+      <Scene01Centerpiece reducedMotion={reducedMotion} />
 
-      {/* Restrained editorial brand reveal anchored cleanly below the 3D hero */}
-      <div className="relative z-10 text-center max-w-xl mx-auto space-y-2.5">
+      {/* Restrained editorial brand reveal anchored cleanly below the 3D centerpiece */}
+      <div className="relative z-10 text-center max-w-xl mx-auto space-y-2.5 pt-2">
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-[#0d1915]/90 border border-emerald-400/25 shadow-lg"
+          transition={{ ...SPRING_UI, delay: 0.08 }}
+          className="inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-[#0d1d17]/75 backdrop-blur-xl border border-emerald-300/25 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)]"
         >
           <div className="w-7 h-7 rounded-xl overflow-hidden bg-white p-0.5 shrink-0 flex items-center justify-center">
             <img
@@ -109,10 +59,10 @@ export const Scene01Opening: React.FC<Scene01OpeningProps> = ({
         </motion.div>
 
         <motion.h1
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-3xl tablet:text-5xl font-bold tracking-tight text-[#f7f5ee] leading-[1.08] [text-wrap:balance]"
+          transition={{ ...SPRING_UI, delay: 0.16 }}
+          className="font-display text-3xl tablet:text-5xl font-bold tracking-[-0.025em] text-[#f7f5ee] leading-[1.08] [text-wrap:balance]"
         >
           Clarity for every taka.
         </motion.h1>
@@ -120,7 +70,7 @@ export const Scene01Opening: React.FC<Scene01OpeningProps> = ({
         <motion.p
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.65, delay: 0.65 }}
+          transition={{ duration: 0.4, delay: 0.28 }}
           className="text-xs tablet:text-sm text-emerald-100/80 tracking-wide"
         >
           From scattered balances to deliberate direction

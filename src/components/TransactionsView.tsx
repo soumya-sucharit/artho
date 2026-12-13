@@ -4,6 +4,7 @@ import { Plus, ReceiptText, Search, X } from "lucide-react";
 import { TransactionRecord, TransactionType } from "../types/ledger";
 import { DatePreset, TypeFilter } from "../utils/finance";
 import { formatPoisha } from "../utils/money";
+import { SPRING_TAB, SPRING_UI } from "../utils/motion";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { TransactionRow } from "./DashboardCards";
 
@@ -99,7 +100,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         <button
           type="button"
           onClick={onOpenAdd}
-          className="self-start tablet:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors duration-150 cursor-pointer"
+          className="artho-btn-primary artho-press self-start tablet:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Transaction</span>
@@ -109,7 +110,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       {/* Filters Card */}
       <section
         aria-label="Filter transactions"
-        className="artho-card rounded-xl p-4 tablet:p-5 space-y-4"
+        className="artho-card rounded-2xl p-4 tablet:p-5 space-y-4"
       >
         <div className="flex flex-col desktop:flex-row gap-3 desktop:items-center justify-between">
           <div className="relative flex-1">
@@ -123,18 +124,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search by description or category..."
               aria-label="Filter transactions by search"
-              className="w-full pl-9 pr-9 py-2 rounded-lg text-sm border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-              style={{
-                backgroundColor: "var(--input-bg)",
-                borderColor: "var(--input-border)",
-              }}
+              className="artho-input w-full pl-9 pr-9 py-2 rounded-xl text-sm placeholder:text-[var(--text-muted)]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="artho-press absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -144,7 +141,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <div
             role="group"
             aria-label="Transaction type filter"
-            className="inline-flex items-center p-1 rounded-lg border self-start"
+            className="inline-flex items-center p-1 rounded-xl border self-start"
             style={{
               backgroundColor: "var(--surface-subtle)",
               borderColor: "var(--border-subtle)",
@@ -157,13 +154,13 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                   key={opt.value}
                   type="button"
                   onClick={() => onTypeFilterChange(opt.value)}
-                  className="relative px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="artho-press relative px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
                 >
                   {active && (
                     <motion.span
                       layoutId="tx-type-filter-pill"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                      className="absolute inset-0 rounded-md bg-[var(--surface-card)] shadow-xs"
+                      transition={SPRING_TAB}
+                      className="artho-glass-chip absolute inset-0 rounded-lg"
                     />
                   )}
                   <span
@@ -190,17 +187,17 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                 key={preset.value}
                 type="button"
                 onClick={() => onDatePresetChange(preset.value)}
-                className={`relative px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                className={`artho-press relative px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   active
-                    ? "border-[var(--accent)] text-white"
+                    ? "border-transparent text-white"
                     : "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="tx-date-preset-pill"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    className="absolute inset-0 rounded-[7px] bg-[var(--accent)]"
+                    transition={SPRING_TAB}
+                    className="artho-btn-primary absolute inset-0 rounded-xl"
                   />
                 )}
                 <span className="relative z-10">{preset.label}</span>
@@ -212,7 +209,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             <button
               type="button"
               onClick={onResetFilters}
-              className="ml-auto text-xs font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+              className="artho-press ml-auto text-xs font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer"
             >
               Reset filters
             </button>
@@ -233,11 +230,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={{
-                  backgroundColor: "var(--input-bg)",
-                  borderColor: "var(--input-border)",
-                }}
+                className="artho-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
 
@@ -253,21 +246,17 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm border text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={{
-                  backgroundColor: "var(--input-bg)",
-                  borderColor: "var(--input-border)",
-                }}
+                className="artho-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
           </div>
         )}
       </section>
 
-      {/* Live BALANCE + Staggered Transactions List (matches video 00:09–00:13) */}
+      {/* Live BALANCE + Staggered Transactions List */}
       <section
         aria-label="Transactions list"
-        className="artho-card rounded-xl p-4 tablet:p-5 space-y-4"
+        className="artho-card rounded-2xl p-4 tablet:p-5 space-y-4"
       >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--divider-subtle)]">
           <div>
@@ -290,12 +279,8 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       initial={{ opacity: 0, y: 12, scale: 0.9 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -12, scale: 0.92 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 26,
-                      }}
-                      className="text-xs font-semibold font-mono-tabular px-2 py-0.5 rounded-md border"
+                      transition={SPRING_UI}
+                      className="text-xs font-semibold font-mono-tabular px-2 py-0.5 rounded-lg border"
                       style={{
                         backgroundColor: isIncome
                           ? "var(--income-soft)"
@@ -336,7 +321,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
         {filteredTransactions.length === 0 ? (
           <div className="py-10 text-center space-y-3">
-            <div className="w-10 h-10 rounded-lg mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+            <div className="w-10 h-10 rounded-xl mx-auto flex items-center justify-center bg-[var(--surface-subtle)] text-[var(--text-muted)]">
               <ReceiptText className="w-5 h-5" />
             </div>
             <div className="max-w-sm mx-auto">
@@ -355,7 +340,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenAdd}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+                className="artho-btn-primary artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Transaction</span>
@@ -364,7 +349,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                className="artho-glass-chip artho-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <span>Clear Filters</span>
               </button>

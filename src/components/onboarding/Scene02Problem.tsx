@@ -61,7 +61,7 @@ export const Scene02Problem: React.FC<Scene02ProblemProps> = ({
         {SCENE02_SCATTERED_MINUSES.map((token) => (
           <motion.span
             key={token.id}
-            className="absolute -translate-x-1/2 font-mono-tabular font-semibold tracking-tight text-[#A62636] text-sm tablet:text-lg desktop:text-xl whitespace-nowrap"
+            className="absolute -translate-x-1/2 font-mono-tabular font-semibold tracking-tight text-[var(--expense-fg)] text-sm tablet:text-lg desktop:text-xl whitespace-nowrap"
             style={{
               left: `${token.leftPercent}%`,
               top: `${token.topPercent}%`,
@@ -96,37 +96,43 @@ export const Scene02Problem: React.FC<Scene02ProblemProps> = ({
           </motion.span>
         ))}
 
-        {/* Soft central ivory radial veil keeping editorial headline contrast high */}
+        {/* Soft central veil keeping editorial headline contrast high in Light & Dark */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 50% 34% at 50% 21%, rgba(244, 241, 234, 0.9) 0%, rgba(244, 241, 234, 0.45) 55%, transparent 100%)",
+              "radial-gradient(ellipse 52% 36% at 50% 21%, var(--bg-page) 0%, transparent 100%)",
           }}
         />
       </div>
 
       {/* Stacked Vertical Composition: Editorial Copy Above, Animated Character Below */}
       <div className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center text-center gap-4 tablet:gap-6">
-        {/* Preserved Editorial Story Copy with Soft Legibility Halo */}
-        <div
-          className="space-y-3 tablet:space-y-3.5 max-w-xl mx-auto px-4 py-2 rounded-3xl"
-          style={{
-            background:
-              "radial-gradient(ellipse 92% 85% at 50% 50%, rgba(244, 241, 234, 0.92) 55%, rgba(244, 241, 234, 0) 100%)",
-          }}
-        >
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#0B5D46]">
+        {/* Editorial Story Copy with Unified Frosted Glass Card */}
+        <div className="artho-card relative overflow-hidden space-y-3 tablet:space-y-3.5 max-w-xl mx-auto px-5 py-5 tablet:px-7 tablet:py-6 rounded-[28px]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-36 rounded-full opacity-50"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(217, 180, 104, 0.08) 48%, transparent 72%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+          />
+          <p className="relative z-10 text-xs font-semibold tracking-[0.14em] uppercase text-[var(--accent-fg)]">
             02 · The Problem
           </p>
-          <h1 className="font-display text-3xl tablet:text-5xl font-bold tracking-tight text-[#111815] leading-[1.08] [text-wrap:balance]">
+          <h1 className="relative z-10 font-display text-3xl tablet:text-5xl font-bold tracking-[-0.025em] text-[var(--text-primary)] leading-[1.08] [text-wrap:balance]">
             Where did it all go?
           </h1>
-          <p className="text-sm tablet:text-base text-[#49534E] leading-relaxed max-w-lg mx-auto">
+          <p className="relative z-10 text-sm tablet:text-base text-[var(--text-muted)] leading-relaxed max-w-lg mx-auto">
             Month-start salary feels generous until everyday rent, groceries,
             commutes, and quiet micro-spends scatter across the calendar.
           </p>
-          <p className="text-xs text-[#6B756F]">
+          <p className="relative z-10 text-xs text-[var(--text-muted)] opacity-80">
             Illustrative example <span aria-hidden="true">·</span> Not added to
             your ledger
           </p>

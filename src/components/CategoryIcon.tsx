@@ -83,7 +83,7 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({
 
   return (
     <div
-      className={`${boxClass} rounded-lg shrink-0 flex items-center justify-center border`}
+      className={`${boxClass} rounded-xl shrink-0 flex items-center justify-center border`}
       style={{
         backgroundColor: isIncome ? "var(--income-soft)" : "var(--surface-subtle)",
         borderColor: isIncome ? "var(--income-border)" : "var(--border-subtle)",

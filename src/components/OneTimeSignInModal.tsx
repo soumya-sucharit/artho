@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Cloud, X } from "lucide-react";
+import { SPRING_UI } from "../utils/motion";
 import { ArthoCoinMascot } from "./ArthoCoinMascot";
+import { useRegisterOpenSheet } from "./FluidSheet";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 
 interface OneTimeSignInModalProps {
@@ -17,6 +19,7 @@ export const OneTimeSignInModal: React.FC<OneTimeSignInModalProps> = ({
   onSignInWithGoogle,
   onDismiss,
 }) => {
+  useRegisterOpenSheet(true);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -40,41 +43,32 @@ export const OneTimeSignInModal: React.FC<OneTimeSignInModalProps> = ({
           onDismiss();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050A08]/60 backdrop-blur-[6px] overflow-y-auto"
     >
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="signin-nudge-title"
-        initial={reducedMotion ? false : { opacity: 0, scale: 0.9, y: 26 }}
+        initial={reducedMotion ? false : { opacity: 0, scale: 0.94, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={reducedMotion ? undefined : { opacity: 0, scale: 0.94, y: 12 }}
-        transition={{
-          type: "spring",
-          stiffness: 340,
-          damping: 24,
-        }}
+        exit={reducedMotion ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
+        transition={SPRING_UI}
         className="relative w-full max-w-md pt-20 my-auto"
       >
         {/* Cartoon mascot leaping out in front of the pop-up card */}
         <div className="relative z-20 flex flex-col items-center -mb-7 pointer-events-none">
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.85 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{
-              delay: 0.24,
-              type: "spring",
-              stiffness: 360,
-              damping: 22,
-            }}
-            className="relative mb-3 px-4 py-2 rounded-2xl bg-[#047857] text-white shadow-lg border border-emerald-400/40 max-w-[260px] pointer-events-auto"
+            transition={{ ...SPRING_UI, delay: 0.16 }}
+            className="relative mb-3 px-4 py-2 rounded-2xl bg-[#0B5D46] text-white shadow-lg border border-emerald-300/35 max-w-[260px] pointer-events-auto"
           >
             <p className="text-xs font-semibold text-center leading-snug">
               Hey! You should sign in with Google so your ledger stays backed up!
             </p>
             <span
               aria-hidden="true"
-              className="absolute left-1/2 -bottom-1.5 -translate-x-1/2 w-3 h-3 rotate-45 bg-[#047857] border-r border-b border-emerald-400/40"
+              className="absolute left-1/2 -bottom-1.5 -translate-x-1/2 w-3 h-3 rotate-45 bg-[#0B5D46] border-r border-b border-emerald-300/35"
             />
           </motion.div>
 
@@ -83,18 +77,22 @@ export const OneTimeSignInModal: React.FC<OneTimeSignInModalProps> = ({
           </div>
         </div>
 
-        {/* Center Spring Card */}
-        <div className="relative z-10 rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl px-6 pb-6 pt-10 tablet:px-7 tablet:pb-7 text-center space-y-4">
+        {/* Frosted Crystal Center Card */}
+        <div className="artho-sheet-surface relative z-10 overflow-hidden rounded-[28px] px-6 pb-6 pt-10 tablet:px-7 tablet:pb-7 text-center space-y-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/40 dark:from-white/[0.06] to-transparent"
+          />
           <button
             type="button"
             onClick={onDismiss}
             aria-label="Close sign-in reminder"
-            className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="artho-press absolute top-3 right-3 z-20 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="space-y-1.5">
+          <div className="relative z-10 space-y-1.5">
             <div className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--income-fg)]">
               <Cloud className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Cloud Backup Now Available</span>
@@ -114,13 +112,13 @@ export const OneTimeSignInModal: React.FC<OneTimeSignInModalProps> = ({
           {authError && (
             <p
               role="alert"
-              className="type-meta font-medium text-[var(--expense-fg)]"
+              className="relative z-10 type-meta font-medium text-[var(--expense-fg)]"
             >
               {authError}
             </p>
           )}
 
-          <div className="space-y-2 pt-1">
+          <div className="relative z-10 space-y-2 pt-1">
             <GoogleSignInButton
               onClick={onSignInWithGoogle}
               signingIn={signingIn}
@@ -130,7 +128,7 @@ export const OneTimeSignInModal: React.FC<OneTimeSignInModalProps> = ({
             <button
               type="button"
               onClick={onDismiss}
-              className="w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+              className="artho-press w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
             >
               Maybe later
             </button>
