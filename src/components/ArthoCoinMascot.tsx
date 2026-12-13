@@ -248,7 +248,7 @@ export const ArthoCoinMascot: React.FC<ArthoCoinMascotProps> = ({
               fill="#78350F"
               fontSize="12"
               fontWeight="800"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Allo, Inter, sans-serif"
             >
               ৳
             </text>

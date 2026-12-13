@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Check, Download, LogOut, Moon, Play, Sun } from "lucide-react";
+import { Check, LogOut, Play } from "lucide-react";
 import { User } from "firebase/auth";
 import { validateProfileName } from "../utils/finance";
 import { GoogleSignInButton } from "./GoogleSignInButton";
-import { resolveNextDarkModeToggle } from "./settings/settingsConfig";
 import {
   SettingsGroup,
   SettingsPageLayout,
   SettingsRow,
-  SettingsSegmentedControl,
 } from "./settings/SettingsPrimitives";
 
 interface SettingsViewProps {
@@ -29,11 +27,6 @@ interface SettingsViewProps {
   onReplayOnboarding?: () => void;
 }
 
-const THEME_OPTIONS = [
-  { value: "light" as const, label: "Light", icon: Sun },
-  { value: "dark" as const, label: "Dark", icon: Moon },
-];
-
 function getInitials(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) return "A";
@@ -45,10 +38,6 @@ function getInitials(name: string): string {
 export const SettingsView: React.FC<SettingsViewProps> = ({
   profileName,
   onSaveProfileName,
-  darkModeEnabled,
-  onToggleDarkMode,
-  transactionCount,
-  onExportCsv,
   authUser,
   authReady,
   signingIn,
@@ -76,12 +65,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     onSaveProfileName(nameInput.trim());
     setNameSaved(true);
     setTimeout(() => setNameSaved(false), 2000);
-  };
-
-  const handleThemeSelect = (targetMode: "light" | "dark") => {
-    if (resolveNextDarkModeToggle(darkModeEnabled, targetMode)) {
-      onToggleDarkMode();
-    }
   };
 
   const initials = getInitials(profileName || authUser?.displayName || "");
@@ -221,36 +204,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </SettingsGroup>
 
       {/* 2. Preferences & Data */}
-      <SettingsGroup id="preferences" title="Preferences & Data">
-        <SettingsRow
-          title="Theme"
-          description="Light or dark surface contrast."
-          layout="inline"
-        >
-          <SettingsSegmentedControl
-            ariaLabel="Theme"
-            value={darkModeEnabled ? "dark" : "light"}
-            options={THEME_OPTIONS}
-            onChange={handleThemeSelect}
-          />
-        </SettingsRow>
-
-        <SettingsRow
-          title="Export Ledger"
-          description={`Download opening balance and ${transactionCount} ${transactionCount === 1 ? "entry" : "entries"} as CSV.`}
-          layout="inline"
-        >
-          <button
-            type="button"
-            onClick={onExportCsv}
-            className="artho-glass-chip artho-press w-full tablet:w-auto min-h-[42px] tablet:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            <span>Export CSV</span>
-          </button>
-        </SettingsRow>
-
-        {onReplayOnboarding && (
+      {onReplayOnboarding && (
+        <SettingsGroup id="preferences" title="Preferences & Data">
           <SettingsRow
             title="Welcome Tour"
             description="Replay the 5-stage Artho walkthrough."
@@ -265,8 +220,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <span>Replay Tour</span>
             </button>
           </SettingsRow>
-        )}
-      </SettingsGroup>
+        </SettingsGroup>
+      )}
     </SettingsPageLayout>
   );
 };

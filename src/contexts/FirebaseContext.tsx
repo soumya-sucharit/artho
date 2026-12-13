@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { User, onAuthStateChanged } from "firebase/auth";
 import { auth, signInWithGooglePopup, signOutFirebase } from "../firebase";
+import { formatAuthErrorMessage } from "../utils/authErrors";
 
 export interface FirebaseContextValue {
   user: User | null;
@@ -13,25 +14,6 @@ export interface FirebaseContextValue {
 }
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
-
-function formatAuthErrorMessage(err: unknown): string {
-  if (err && typeof err === "object" && "code" in err) {
-    const code = String((err as { code?: unknown }).code);
-    if (code === "auth/popup-closed-by-user") {
-      return "Sign-in window was closed before completing Google login.";
-    }
-    if (code === "auth/popup-blocked") {
-      return "Pop-up was blocked by your browser. Please allow pop-ups for this site and try again.";
-    }
-    if (code === "auth/network-request-failed") {
-      return "Network connection failed. Check your internet connection and retry.";
-    }
-    if (code === "auth/unauthorized-domain") {
-      return "This domain is not authorized for Google Sign-In in Firebase Console.";
-    }
-  }
-  return err instanceof Error ? err.message : "Could not complete Google Sign-In.";
-}
 
 export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -49,6 +31,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     return unsubscribe;
   }, []);
 
+  const getCurrentHost = () =>
+    typeof window !== "undefined" ? window.location.hostname : undefined;
+
   const signInWithGoogle = async (): Promise<User | null> => {
     setSigningIn(true);
     setAuthError(null);
@@ -56,7 +41,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
       const signedInUser = await signInWithGooglePopup();
       return signedInUser;
     } catch (err) {
-      setAuthError(formatAuthErrorMessage(err));
+      setAuthError(formatAuthErrorMessage(err, getCurrentHost()));
       return null;
     } finally {
       setSigningIn(false);
@@ -68,7 +53,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await signOutFirebase();
     } catch (err) {
-      setAuthError(formatAuthErrorMessage(err));
+      setAuthError(formatAuthErrorMessage(err, getCurrentHost()));
     }
   };
 
