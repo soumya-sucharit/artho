@@ -315,6 +315,21 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 className="artho-input w-full pl-8 pr-4 py-2.5 rounded-xl text-sm font-mono-tabular placeholder:text-[var(--text-muted)]"
               />
             </div>
+            <div className="flex items-center gap-1.5 mt-1.5">
+              {[100, 500, 1000, 5000].map((quickVal) => (
+                <button
+                  key={quickVal}
+                  type="button"
+                  onClick={() => {
+                    setAmountRaw(String(quickVal));
+                    setErrors((p) => ({ ...p, amount: undefined }));
+                  }}
+                  className="artho-glass-chip artho-press px-2.5 py-1 rounded-lg text-[11px] font-mono-tabular font-semibold cursor-pointer hover:bg-[var(--surface-subtle)]"
+                >
+                  +{quickVal}
+                </button>
+              ))}
+            </div>
             {errors.amount && (
               <p role="alert" className="type-meta text-[var(--expense-fg)] mt-1">
                 {errors.amount}

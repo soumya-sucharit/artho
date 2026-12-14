@@ -144,21 +144,7 @@ export const AvailableBalanceHeroCard: React.FC<
         }}
       />
 
-      {/* Subtle hairline emerald trajectory sparkline */}
-      <svg
-        className="pointer-events-none absolute bottom-8 right-0 w-[55%] h-20 opacity-30"
-        viewBox="0 0 240 90"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M6 76 C45 72, 68 48, 102 52 C136 56, 154 28, 192 24 C210 22, 222 16, 228 14"
-          stroke="rgba(255,255,255,0.68)"
-          strokeWidth="1.65"
-          strokeLinecap="round"
-        />
-        <circle cx="228" cy="14" r="3.2" fill="#34D399" />
-      </svg>
+
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="min-w-0">

@@ -1,6 +1,44 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      // HMR is disabled in AI Studio; stub vite-hmr WebSocket to cleanly prevent connection attempts
+      (function() {
+        var OWS = window.WebSocket;
+        if (!OWS) return;
+        window.WebSocket = function(url, protocols) {
+          var isHmr = protocols === 'vite-hmr' || (Array.isArray(protocols) && protocols.indexOf('vite-hmr') !== -1);
+          if (isHmr) {
+            var target = new EventTarget();
+            target.readyState = 1;
+            target.protocol = 'vite-hmr';
+            target.url = String(url);
+            target.binaryType = 'blob';
+            target.bufferedAmount = 0;
+            target.extensions = '';
+            target.send = function() {};
+            target.close = function() {
+              target.readyState = 3;
+              var ev = new Event('close');
+              target.dispatchEvent(ev);
+              if (typeof target.onclose === 'function') target.onclose(ev);
+            };
+            queueMicrotask(function() {
+              var ev = new Event('open');
+              target.dispatchEvent(ev);
+              if (typeof target.onopen === 'function') target.onopen(ev);
+            });
+            return target;
+          }
+          return new OWS(url, protocols);
+        };
+        window.WebSocket.prototype = OWS.prototype;
+        window.WebSocket.CONNECTING = OWS.CONNECTING;
+        window.WebSocket.OPEN = OWS.OPEN;
+        window.WebSocket.CLOSING = OWS.CLOSING;
+        window.WebSocket.CLOSED = OWS.CLOSED;
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Artho — Personal Finance</title>

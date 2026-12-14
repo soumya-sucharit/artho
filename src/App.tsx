@@ -16,6 +16,7 @@ import {
 } from "./components/Modals";
 import { NavigationShell } from "./components/NavigationShell";
 import { OneTimeSignInModal } from "./components/OneTimeSignInModal";
+import { ScanReceiptModal } from "./components/ScanReceiptModal";
 import { SettingsView } from "./components/SettingsView";
 import { TransactionsView } from "./components/TransactionsView";
 import { useFirebase } from "./contexts/FirebaseContext";
@@ -176,6 +177,7 @@ export default function App() {
   const [showBdtInfo, setShowBdtInfo] = useState(false);
   const [showLedgerStatus, setShowLedgerStatus] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showScanModal, setShowScanModal] = useState(false);
 
   const submissionGuardRef = useRef(new SubmissionGuard());
   const {
@@ -1200,6 +1202,7 @@ export default function App() {
       onTopSearchChange={setSearchQuery}
       onTopSearchSubmit={() => setActiveView("transactions")}
       onOpenAddTransaction={() => handleOpenAdd("EXPENSE")}
+      onOpenScanReceipt={() => setShowScanModal(true)}
       onOpenBdtInfo={() => setShowBdtInfo(true)}
       onOpenLedgerStatus={() => setShowLedgerStatus(true)}
       onOpenProfileEdit={() => setShowProfileModal(true)}
@@ -1424,6 +1427,32 @@ export default function App() {
           }}
           onSignOut={() => {
             void signOutAccount();
+          }}
+        />
+      )}
+
+      {showScanModal && (
+        <ScanReceiptModal
+          onClose={() => setShowScanModal(false)}
+          onExtracted={(extracted) => {
+            setShowScanModal(false);
+            setTxModalState({
+              open: true,
+              mode: "add",
+              initialType: extracted.type,
+              editingTransaction: {
+                id: generateId("tx"),
+                accountId: ledger.activeAccountId,
+                type: extracted.type,
+                amountPoisha: extracted.amountPoisha,
+                currency: extracted.currency,
+                description: extracted.description,
+                category: extracted.category,
+                dateIso: extracted.dateIso,
+                createdAtEpochMs: Date.now(),
+                updatedAtEpochMs: Date.now(),
+              },
+            });
           }}
         />
       )}

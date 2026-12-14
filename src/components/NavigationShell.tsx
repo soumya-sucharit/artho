@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   BarChart3,
+  Camera,
   Home,
   Moon,
   Plus,
@@ -32,6 +33,7 @@ interface NavigationShellProps {
   onTopSearchChange: (q: string) => void;
   onTopSearchSubmit: () => void;
   onOpenAddTransaction: () => void;
+  onOpenScanReceipt: () => void;
   onOpenBdtInfo: () => void;
   onOpenLedgerStatus?: () => void;
   onOpenProfileEdit: () => void;
@@ -73,7 +75,7 @@ const NAV_ITEMS: Array<{
   },
 ];
 
-const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.id !== "transactions");
+const MOBILE_NAV_ITEMS = NAV_ITEMS;
 
 function getInitials(name: string): string {
   const trimmed = name.trim();
@@ -111,6 +113,7 @@ export const NavigationShell: React.FC<NavigationShellProps> = ({
   onTopSearchChange,
   onTopSearchSubmit,
   onOpenAddTransaction,
+  onOpenScanReceipt,
   onOpenBdtInfo,
   onOpenProfileEdit,
   userPhotoUrl,
@@ -337,7 +340,7 @@ export const NavigationShell: React.FC<NavigationShellProps> = ({
 
             <button
               type="button"
-              onClick={onOpenProfileEdit}
+              onClick={() => onNavigate("settings")}
               className="artho-press w-full flex items-center gap-2.5 px-2 py-2 rounded-xl text-left cursor-pointer hover:bg-white/[0.05]"
             >
               {userPhotoUrl ? (
@@ -446,8 +449,8 @@ export const NavigationShell: React.FC<NavigationShellProps> = ({
 
           <button
             type="button"
-            onClick={onOpenProfileEdit}
-            aria-label="Edit profile name"
+            onClick={() => onNavigate("settings")}
+            aria-label="Settings and profile"
             className="artho-press w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-xs font-semibold text-white cursor-pointer bg-emerald-500/25 border border-emerald-300/25"
           >
             {userPhotoUrl ? (
@@ -532,6 +535,16 @@ export const NavigationShell: React.FC<NavigationShellProps> = ({
 
               <button
                 type="button"
+                onClick={onOpenScanReceipt}
+                aria-label="Scan receipt with AI"
+                title="Scan receipt with AI"
+                className="artho-press w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-primary)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] hover:border-[var(--accent)] cursor-pointer shrink-0"
+              >
+                <Camera className="w-4 h-4 text-[var(--accent-fg)]" />
+              </button>
+
+              <button
+                type="button"
                 onClick={onOpenAddTransaction}
                 className="artho-btn-primary artho-press px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
@@ -607,6 +620,16 @@ export const NavigationShell: React.FC<NavigationShellProps> = ({
               data-scrolled={headerState.scrolled ? "true" : "false"}
               className="artho-floating-pill pointer-events-auto inline-flex items-center gap-0.5 p-1 rounded-full shrink-0"
             >
+              <button
+                type="button"
+                onClick={onOpenScanReceipt}
+                aria-label="Scan receipt with AI"
+                title="Scan receipt with AI"
+                className="artho-press w-9 h-9 rounded-full flex items-center justify-center text-[var(--accent-fg)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+              >
+                <Camera className="w-4 h-4" />
+              </button>
+
               <button
                 type="button"
                 onClick={onToggleDarkMode}
