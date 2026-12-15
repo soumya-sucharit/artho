@@ -131,9 +131,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="grid grid-cols-1 desktop:grid-cols-[1.45fr_1fr] gap-4 items-start">
         <section
           aria-label="Recent Transactions"
-          className="artho-card relative overflow-hidden rounded-2xl p-5"
+          className="artho-card artho-card-interactive group relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="flex items-center justify-between gap-2 mb-3">
+          <div aria-hidden="true" className="artho-card-sheen" />
+          <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
             <h2 className="type-section-heading text-[var(--text-primary)]">
               Recent Transactions
             </h2>
@@ -141,10 +142,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate("transactions")}
-              className="artho-press type-label inline-flex items-center gap-1 font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer whitespace-nowrap"
+              className="artho-press group/btn type-label inline-flex items-center gap-1 font-semibold text-[var(--accent-fg)] hover:underline cursor-pointer whitespace-nowrap"
             >
               <span>View all</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
             </button>
           </div>
 

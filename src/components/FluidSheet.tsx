@@ -161,7 +161,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
     if (
       target &&
       target.closest(
-        "input, textarea, select, option, button, a, [data-no-sheet-drag]",
+        "input, textarea, select, option, button, label, a, [data-no-sheet-drag]",
       )
     ) {
       return;

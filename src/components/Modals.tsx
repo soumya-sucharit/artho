@@ -34,10 +34,19 @@ export { ModalShell };
 /* -------------------------------------------------------------------------- */
 /*  2. TransactionModal (Add / Edit with Idempotency Token)                   */
 /* -------------------------------------------------------------------------- */
+export type TransactionDraft = Omit<
+  TransactionRecord,
+  "id" | "createdAtEpochMs" | "updatedAtEpochMs"
+> & {
+  id?: string;
+  createdAtEpochMs?: number;
+  updatedAtEpochMs?: number;
+};
+
 interface TransactionModalProps {
   mode: "add" | "edit";
   initialType: TransactionType;
-  editingTransaction: TransactionRecord | null;
+  editingTransaction: TransactionDraft | null;
   accounts?: AccountRecord[];
   defaultAccountId?: string;
   customExpenseCategories: string[];
@@ -92,7 +101,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     editingTransaction ? editingTransaction.type : initialType,
   );
   const [amountRaw, setAmountRaw] = useState(
-    editingTransaction
+    editingTransaction && editingTransaction.amountPoisha > 0
       ? formatPoishaPlainInput(editingTransaction.amountPoisha)
       : "",
   );
@@ -172,7 +181,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       return;
     }
     onSave({
-      id: editingTransaction?.id,
+      id: mode === "edit" ? editingTransaction?.id : undefined,
       accountId,
       currency: selectedCurrency,
       type,

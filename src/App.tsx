@@ -12,6 +12,7 @@ import {
   DeleteConfirmDialog,
   LedgerStatusModal,
   ProfileNameModal,
+  TransactionDraft,
   TransactionModal,
 } from "./components/Modals";
 import { NavigationShell } from "./components/NavigationShell";
@@ -164,7 +165,7 @@ export default function App() {
     open: boolean;
     mode: "add" | "edit";
     initialType: TransactionType;
-    editingTransaction: TransactionRecord | null;
+    editingTransaction: TransactionDraft | null;
   }>({
     open: false,
     mode: "add",
@@ -644,10 +645,10 @@ export default function App() {
       nextCustomIncomes = [...ledger.customIncomeCategories, payload.category];
     }
 
-    const isEdit = Boolean(payload.id);
     const existingTx = payload.id
       ? ledger.transactions.find((t) => t.id === payload.id)
       : undefined;
+    const isEdit = Boolean(existingTx);
 
     const savedTx: TransactionRecord = existingTx
       ? {
@@ -1433,24 +1434,28 @@ export default function App() {
 
       {showScanModal && (
         <ScanReceiptModal
+          fallbackCurrency={activeAccount?.currency ?? "BDT"}
           onClose={() => setShowScanModal(false)}
           onExtracted={(extracted) => {
+            const matchingAccount =
+              ledger.accounts.find(
+                (a) => !a.archived && a.currency === extracted.currency,
+              ) ??
+              ledger.accounts.find((a) => a.id === ledger.activeAccountId) ??
+              ledger.accounts[0];
             setShowScanModal(false);
             setTxModalState({
               open: true,
               mode: "add",
               initialType: extracted.type,
               editingTransaction: {
-                id: generateId("tx"),
-                accountId: ledger.activeAccountId,
+                accountId: matchingAccount?.id ?? ledger.activeAccountId,
                 type: extracted.type,
                 amountPoisha: extracted.amountPoisha,
-                currency: extracted.currency,
+                currency: matchingAccount?.currency ?? extracted.currency,
                 description: extracted.description,
                 category: extracted.category,
                 dateIso: extracted.dateIso,
-                createdAtEpochMs: Date.now(),
-                updatedAtEpochMs: Date.now(),
               },
             });
           }}

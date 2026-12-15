@@ -128,23 +128,21 @@ export const AvailableBalanceHeroCard: React.FC<
   return (
     <section
       aria-label="Available Balance"
-      className="artho-hero relative rounded-2xl p-5 text-white overflow-hidden flex flex-col justify-between min-h-[164px]"
+      className="artho-hero artho-hero-interactive group relative rounded-2xl p-5 text-white overflow-hidden flex flex-col justify-between min-h-[164px]"
     >
       {/* Top specular glass catch & ambient emerald refraction */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/[0.14] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/[0.14] group-hover:from-white/[0.2] to-transparent transition-colors duration-300"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-14 -right-10 w-44 h-44 rounded-full opacity-45"
+        className="pointer-events-none absolute -top-14 -right-10 w-44 h-44 rounded-full opacity-45 group-hover:opacity-75 group-hover:scale-110 transition-all duration-300 ease-out"
         style={{
           background:
-            "radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, transparent 72%)",
+            "radial-gradient(circle, rgba(52, 211, 153, 0.3) 0%, transparent 72%)",
         }}
       />
-
-
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -159,7 +157,7 @@ export const AvailableBalanceHeroCard: React.FC<
         </div>
 
         <div
-          className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-white/[0.1] border border-white/15"
+          className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-white/[0.1] border border-white/15 group-hover:scale-105 group-hover:bg-white/[0.16] group-hover:border-white/25 transition-all duration-200 ease-out"
           aria-hidden="true"
         >
           <Wallet className="w-4 h-4 text-emerald-300" />
@@ -223,8 +221,9 @@ export const IncomeSummaryCard: React.FC<SummaryCardProps> = ({
   return (
     <section
       aria-label={label}
-      className="artho-card relative overflow-hidden rounded-2xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0"
+      className="artho-card artho-card-interactive group relative overflow-hidden rounded-2xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0"
     >
+      <div aria-hidden="true" className="artho-card-sheen" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
@@ -235,7 +234,7 @@ export const IncomeSummaryCard: React.FC<SummaryCardProps> = ({
             {label}
           </p>
           <div
-            className="w-7 h-7 tablet:w-8 tablet:h-8 rounded-lg shrink-0 flex items-center justify-center border"
+            className="w-7 h-7 tablet:w-8 tablet:h-8 rounded-lg shrink-0 flex items-center justify-center border transition-transform duration-200 ease-out group-hover:scale-105 group-hover:-translate-y-0.5"
             style={{
               backgroundColor: "var(--income-soft)",
               borderColor: "var(--income-border)",
@@ -289,8 +288,9 @@ export const ExpenseSummaryCard: React.FC<SummaryCardProps> = ({
   return (
     <section
       aria-label={label}
-      className="artho-card relative overflow-hidden rounded-2xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0"
+      className="artho-card artho-card-interactive group relative overflow-hidden rounded-2xl p-3.5 tablet:p-5 flex flex-col justify-between min-h-[140px] tablet:min-h-[164px] min-w-0"
     >
+      <div aria-hidden="true" className="artho-card-sheen" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
@@ -301,7 +301,7 @@ export const ExpenseSummaryCard: React.FC<SummaryCardProps> = ({
             {label}
           </p>
           <div
-            className="w-7 h-7 tablet:w-8 tablet:h-8 rounded-lg shrink-0 flex items-center justify-center border"
+            className="w-7 h-7 tablet:w-8 tablet:h-8 rounded-lg shrink-0 flex items-center justify-center border transition-transform duration-200 ease-out group-hover:scale-105 group-hover:-translate-y-0.5"
             style={{
               backgroundColor: "var(--expense-soft)",
               borderColor: "var(--expense-border)",
@@ -355,6 +355,7 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
   monthLabel,
 }) => {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const size = 160;
   const strokeWidth = 18;
   const radius = (size - strokeWidth) / 2;
@@ -362,12 +363,16 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
   const gapPx = slices.length > 1 ? 4 : 0;
 
   let cumulativeOffset = 0;
+  const activeSlice = hoveredCategory
+    ? slices.find((s) => s.category === hoveredCategory) ?? null
+    : null;
 
   return (
     <section
       aria-label="Spending Overview"
-      className="artho-card relative overflow-hidden @container rounded-2xl p-5 flex flex-col justify-between"
+      className="artho-card artho-card-interactive group relative overflow-hidden @container rounded-2xl p-5 flex flex-col justify-between"
     >
+      <div aria-hidden="true" className="artho-card-sheen" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
@@ -404,6 +409,8 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
                 const dashArray = `${drawLength} ${circumference - drawLength}`;
                 const dashOffset = -cumulativeOffset;
                 cumulativeOffset += rawLength;
+                const isSliceActive = activeSlice?.category === slice.category;
+                const isDimmed = Boolean(activeSlice && !isSliceActive);
 
                 return (
                   <motion.circle
@@ -413,57 +420,85 @@ export const SpendingDonutOverview: React.FC<SpendingDonutOverviewProps> = ({
                     r={radius}
                     fill="none"
                     stroke={slice.color}
-                    strokeWidth={strokeWidth}
                     strokeDasharray={dashArray}
                     strokeLinecap="butt"
+                    className="cursor-pointer transition-[stroke-width] duration-150"
+                    onMouseEnter={() => setHoveredCategory(slice.category)}
+                    onMouseLeave={() => setHoveredCategory(null)}
                     initial={
                       prefersReducedMotion
-                        ? { strokeDashoffset: dashOffset, opacity: 1 }
-                        : { strokeDashoffset: dashOffset + drawLength, opacity: 0.4 }
+                        ? {
+                            strokeDashoffset: dashOffset,
+                            opacity: 1,
+                            strokeWidth,
+                          }
+                        : {
+                            strokeDashoffset: dashOffset + drawLength,
+                            opacity: 0.4,
+                            strokeWidth,
+                          }
                     }
-                    animate={{ strokeDashoffset: dashOffset, opacity: 1 }}
-                    transition={{ ...SPRING_UI, delay: idx * 0.04 }}
+                    animate={{
+                      strokeDashoffset: dashOffset,
+                      opacity: isDimmed ? 0.36 : 1,
+                      strokeWidth: isSliceActive ? strokeWidth + 3 : strokeWidth,
+                    }}
+                    transition={{
+                      ...SPRING_UI,
+                      delay: activeSlice ? 0 : idx * 0.04,
+                    }}
                   />
                 );
               })}
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
-            <span className="type-eyebrow text-[var(--text-muted)]">
-              Total Spent
+            <span className="type-eyebrow text-[var(--text-muted)] truncate max-w-[92px]">
+              {activeSlice ? activeSlice.category : "Total Spent"}
             </span>
             <span className="mt-1 text-[17px] tablet:text-[19px] font-semibold tracking-tight text-[var(--text-primary)] font-mono-tabular leading-tight">
-              {formatPoishaCompact(totalExpensePoisha)}
+              {formatPoishaCompact(
+                activeSlice ? activeSlice.amountPoisha : totalExpensePoisha,
+              )}
             </span>
           </div>
         </div>
 
-        <div className="w-full min-w-0 flex-1 space-y-2.5">
-          {slices.map((slice) => (
-            <div
-              key={slice.category}
-              className="flex items-baseline justify-between gap-2"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className="w-2.5 h-2.5 rounded-sm shrink-0 self-center"
-                  style={{ backgroundColor: slice.color }}
-                  aria-hidden="true"
-                />
-                <span className="type-label truncate text-[var(--text-primary)]">
-                  {slice.category}
-                </span>
+        <div className="w-full min-w-0 flex-1 space-y-1">
+          {slices.map((slice) => {
+            const isHighlighted = hoveredCategory === slice.category;
+            return (
+              <div
+                key={slice.category}
+                onMouseEnter={() => setHoveredCategory(slice.category)}
+                onMouseLeave={() => setHoveredCategory(null)}
+                className={`flex items-baseline justify-between gap-2 px-2 py-1 -mx-2 rounded-lg transition-colors duration-150 cursor-default ${
+                  isHighlighted ? "bg-[var(--surface-subtle)]" : ""
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-sm shrink-0 self-center transition-transform duration-150 ${
+                      isHighlighted ? "scale-125" : ""
+                    }`}
+                    style={{ backgroundColor: slice.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="type-label truncate text-[var(--text-primary)]">
+                    {slice.category}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2.5 shrink-0 font-mono-tabular">
+                  <span className="type-tx-amount text-[var(--text-primary)]">
+                    {formatPoishaCompact(slice.amountPoisha)}
+                  </span>
+                  <span className="type-meta text-[var(--text-muted)] w-8 text-right">
+                    {slice.percent}%
+                  </span>
+                </div>
               </div>
-              <div className="flex items-baseline gap-2.5 shrink-0 font-mono-tabular">
-                <span className="type-tx-amount text-[var(--text-primary)]">
-                  {formatPoishaCompact(slice.amountPoisha)}
-                </span>
-                <span className="type-meta text-[var(--text-muted)] w-8 text-right">
-                  {slice.percent}%
-                </span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -495,8 +530,9 @@ export const IncomeVsExpenseChart: React.FC<IncomeVsExpenseChartProps> = ({
   return (
     <section
       aria-label="Monthly Trend"
-      className="artho-card relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between"
+      className="artho-card artho-card-interactive group relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between"
     >
+      <div aria-hidden="true" className="artho-card-sheen" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
@@ -645,10 +681,10 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         <button
           type="button"
           onClick={onAddIncome}
-          className="artho-card artho-press rounded-2xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer"
+          className="artho-card artho-card-interactive artho-press group rounded-2xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer"
         >
           <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105"
             style={{
               backgroundColor: "var(--income-soft)",
               borderColor: "var(--income-border)",
@@ -665,10 +701,10 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         <button
           type="button"
           onClick={onAddExpense}
-          className="artho-card artho-press rounded-2xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer"
+          className="artho-card artho-card-interactive artho-press group rounded-2xl px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer"
         >
           <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105"
             style={{
               backgroundColor: "var(--expense-soft)",
               borderColor: "var(--expense-border)",
@@ -688,8 +724,9 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
   return (
     <section
       aria-label="Quick Actions"
-      className="artho-card rounded-2xl overflow-hidden"
+      className="artho-card artho-card-interactive group relative rounded-2xl overflow-hidden"
     >
+      <div aria-hidden="true" className="artho-card-sheen" />
       <div className="px-5 pt-4 pb-2">
         <h2 className="type-section-heading text-[var(--text-primary)]">
           Quick Actions
@@ -766,10 +803,11 @@ export const GoalsComingSoonCard: React.FC<GoalsComingSoonCardProps> = ({
     <section
       aria-label="Savings Goals"
       onClick={onOpenGoals}
-      className={`artho-card relative overflow-hidden rounded-2xl p-4 tablet:p-5 flex items-center gap-4 ${
-        onOpenGoals ? "artho-press cursor-pointer hover:brightness-[1.02]" : ""
+      className={`artho-card artho-card-interactive group relative overflow-hidden rounded-2xl p-4 tablet:p-5 flex items-center gap-4 ${
+        onOpenGoals ? "artho-press cursor-pointer" : ""
       }`}
     >
+      <div aria-hidden="true" className="artho-card-sheen" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/40 dark:from-white/[0.05] to-transparent"
@@ -781,7 +819,7 @@ export const GoalsComingSoonCard: React.FC<GoalsComingSoonCardProps> = ({
             alt="Glass coin jar with tiny sprout in a sunlit meadow"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         ) : (
           <Target className="w-5 h-5 text-[var(--text-muted)]" />
@@ -795,7 +833,7 @@ export const GoalsComingSoonCard: React.FC<GoalsComingSoonCardProps> = ({
         <h3 className="type-feature-title text-[var(--text-primary)] mt-1 flex items-center justify-between gap-2">
           <span>Savings Goals</span>
           {onOpenGoals && (
-            <ArrowRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[var(--text-muted)] shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-[var(--accent-fg)]" />
           )}
         </h3>
         <p className="mt-1 type-body text-[var(--text-muted)]">
